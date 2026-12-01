@@ -107,6 +107,7 @@
             <span class="badge badge-pending">Pending</span>
             {% elif status == 'rejected' %}
             <span class="badge badge-rejected">Rejected</span>
+            {% set _rn = exp.get('review_note') or exp.get('admin_notes') or exp.get('rejection_notes') %}{% if _rn %}<div class="text-danger" style="font-size:12px;max-width:220px;white-space:normal;margin-top:3px;"><strong>Reason:</strong> {{ _rn }}</div>{% endif %}
             {% else %}
             <span class="badge">{{ exp.get('status', 'Pending') }}</span>
             {% endif %}
