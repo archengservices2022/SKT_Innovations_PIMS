@@ -503,6 +503,9 @@ def normalize_role(role: str) -> str:
 
 def get_allowed_pages(role: str, custom_pages=None, uid: str = "") -> list:
     """Return the effective page list: custom override if set, else role default."""
+    # Admins always have every page; a custom page list never limits them.
+    if normalize_role(role) == "admin":
+        return list(ALL_PAGES)
     if custom_pages and isinstance(custom_pages, list) and len(custom_pages) > 0:
         return custom_pages
     return ROLE_PAGES.get(normalize_role(role), [])
@@ -2839,7 +2842,7 @@ def dashboard():
         pending_expenses_dash.sort(key=lambda x: x.get("created_at", ""), reverse=True)
 
     # ── Dashboard permissions & financial data ─────────────────────────────
-    allowed_pages = session.get("custom_pages") or ROLE_PAGES.get(normalize_role(session.get("user_role", "")), [])
+    allowed_pages = get_allowed_pages(session.get("user_role", ""), session.get("custom_pages") or None)
 
     # ── Financial summary (All-time / This-year / This-month) ─────────────────
     # Revenue = collected invoice payments by PAYMENT DATE — mirrors the
@@ -7765,7 +7768,7 @@ def api_global_search():
     q = request.args.get("q", "").strip().lower()
     if len(q) < 2:
         return jsonify({"results": []})
-    allowed = session.get("custom_pages") or ROLE_PAGES.get(normalize_role(session.get("user_role", "")), [])
+    allowed = get_allowed_pages(session.get("user_role", ""), session.get("custom_pages") or None)
     results, per_group = [], 6
 
     def hit(*fields):
@@ -25115,7 +25118,7 @@ def api_permission_request():
 @app.route("/api/permission-requests/<req_id>/resolve", methods=["POST"])
 def api_permission_request_resolve(req_id):
     # Allow access from either "settings" or "approvals" pages
-    allowed_pages = session.get("custom_pages") or ROLE_PAGES.get(normalize_role(session.get("user_role", "")), [])
+    allowed_pages = get_allowed_pages(session.get("user_role", ""), session.get("custom_pages") or None)
     if "settings" not in allowed_pages and "approvals" not in allowed_pages:
         return jsonify({"error": "Access denied"}), 403
 
