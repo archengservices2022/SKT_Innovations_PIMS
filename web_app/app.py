@@ -25348,6 +25348,7 @@ def approvals():
             'reviewed_by': claim.get('reviewed_by', '—'),
             'reviewed_at': claim.get('reviewed_at', ''),
             'notes': claim.get('description', '—'),
+            'rejection_note': claim.get('review_note') or (claim.get('admin_notes') if claim.get('status') == 'Rejected' else '') or '',
             'days_pending': days_pending,
             'cat': 'medical',
             'payment_status': _claim_payment_status(claim),
@@ -25388,6 +25389,7 @@ def approvals():
             'reviewed_by': exp.get('reviewed_by', '—'),
             'reviewed_at': exp.get('reviewed_at', ''),
             'notes': exp.get('description', '—') or exp.get('expense_name', '—'),
+            'rejection_note': exp.get('review_note') or '',
             'days_pending': days_pending,
             'cat': 'expense',
             'payment_status': _claim_payment_status(exp),
@@ -25430,6 +25432,7 @@ def approvals():
                 'reviewed_by': req.get('reviewed_by', '—'),
                 'reviewed_at': req.get('reviewed_at', ''),
                 'notes': req.get('reason', '—'),
+                'rejection_note': req.get('review_note') or '',
                 'days_pending': days_pending,
                 'cat': 'timeoff'
             })
@@ -25461,6 +25464,7 @@ def approvals():
             'sent_back': sheet.get('status') == 'Draft' and sheet.get('sent_back_by'),
             'notes': sheet.get('submitted_at', '—')[:10] if sheet.get('submitted_at') else '—',
             'week_of': sheet.get('week_of', ''),
+            'rejection_note': sheet.get('rejection_notes') or '',
             'days_pending': days_pending,
             'cat': 'timesheet'
         })
@@ -25532,10 +25536,12 @@ def api_approval_time_off(req_id, action):
     if action not in ("approve", "reject"):
         return jsonify({"error": "Invalid action"}), 400
     new_status = "Approved" if action == "approve" else "Rejected"
+    data = request.get_json(silent=True) or {}
     fb_update(f"/time_off_requests/{req_id}", {
         "status":      new_status,
         "reviewed_by": session.get("user_name", ""),
         "reviewed_at": datetime.now(timezone.utc).isoformat(),
+        "review_note": (data.get("notes") or "").strip() if new_status == "Rejected" else "",
     })
     return jsonify({"success": True, "status": new_status})
 
@@ -25737,6 +25743,7 @@ def api_approval_medical(claim_id, action):
         "status":          status,
         "amount_approved": amt_approved if status == "Approved" else None,
         "admin_notes":     admin_notes,
+        "review_note":     (data.get("notes") or "").strip() if status == "Rejected" else "",
         "reviewed_by":     session.get("user_name", ""),
         "reviewed_at":     now_str,
         **_approval_payment_fields(old, status == "Approved"),
@@ -25745,6 +25752,51 @@ def api_approval_medical(claim_id, action):
     if status == "Approved" and old.get("payment_status") == "Paid":
         _record_medical_claim_expense(claim_id)
     return jsonify({"success": True, "status": status})
+
+
+# Delete a pending approval request (duplicate / submitted by mistake).
+# Only requests still waiting for review can be deleted; a copy is kept in
+# /deleted_approval_requests for reference.
+_APPROVAL_DELETE_PATHS = {
+    "timeoff":   ("/time_off_requests", ("Pending",)),
+    "expense":   ("/expenses", ("Pending",)),
+    "medical":   ("/medical_claims", ("Pending",)),
+    "timesheet": ("/timesheets", ("Submitted",)),
+}
+
+
+@app.route("/api/delete-approval-request/<kind>/<item_id>", methods=["POST"])
+@login_required
+def api_delete_approval_request(kind, item_id):
+    if normalize_role(session.get("user_role", "")) not in ("admin", "accountant"):
+        return jsonify({"error": "Admin access required"}), 403
+    if kind not in _APPROVAL_DELETE_PATHS or not item_id or "/" in item_id:
+        return jsonify({"error": "Invalid request"}), 400
+    base, pending_states = _APPROVAL_DELETE_PATHS[kind]
+    rec = fb_get(f"{base}/{item_id}")
+    if not isinstance(rec, dict) or not rec:
+        return jsonify({"error": "Request not found. It may already have been deleted."}), 404
+    if (rec.get("status") or pending_states[0]) not in pending_states:
+        return jsonify({"error": "Only requests waiting for approval can be deleted."}), 400
+    data = request.get_json(silent=True) or {}
+    archive = {k: v for k, v in rec.items() if k not in ("receipt_base64", "receipt_content")}
+    archive.update({
+        "kind":          kind,
+        "original_id":   item_id,
+        "deleted_by":    session.get("user_name") or session.get("user_email", ""),
+        "deleted_at":    datetime.now(timezone.utc).isoformat(),
+        "delete_reason": (data.get("notes") or "").strip(),
+    })
+    fb_update(f"/deleted_approval_requests/{kind}_{item_id}", archive)
+    fb_delete(f"{base}/{item_id}")
+    if kind == "expense":
+        fb_delete(f"/expense_receipts/{item_id}")
+    elif kind == "medical":
+        fb_delete(f"/medical_claim_receipts/{item_id}")
+        linked = fb_get(f"/expenses/{item_id}")
+        if isinstance(linked, dict) and linked.get("source") == "medical_claim":
+            fb_delete(f"/expenses/{item_id}")
+    return jsonify({"success": True})
 
 
 @app.route("/settings/company", methods=["POST"])
