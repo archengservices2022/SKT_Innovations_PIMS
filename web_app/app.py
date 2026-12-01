@@ -2138,7 +2138,7 @@ def api_admin_set_password():
         from firebase_admin import auth as fb_auth
         fb_auth.update_user(uid, password=new_pw)
         fb_update(f"/users/{uid}", {
-            "admin_set_pw":        _pw_encrypt(new_pw),
+            "admin_set_pw":        None,
             "password_changed_at": datetime.now(timezone.utc).isoformat(),
             "password_changed_by": session.get("user_email", ""),
             "pw_reset_requested_at": None,
@@ -2153,29 +2153,20 @@ def api_admin_set_password():
 
 
 def _store_user_password(uid: str, password: str, profile: dict = None):
-    """Keep the user's current password (encrypted) so an admin can view it.
-    Called when a user changes/resets their own password and on every login, so the
-    stored copy always matches what the user actually types. Skips the write if unchanged."""
+    """Passwords are never stored or shown (admins reset them instead). Called on
+    login and on a password change: clears the "reset requested" flag and removes any
+    copy saved by older versions of the app."""
     if not uid or not password:
         return
     try:
         if profile is None:
             profile = fb_get(f"/users/{uid}") or {}
-        old = profile.get("admin_set_pw")
-        if old and _pw_decrypt(old) == password:
-            # Same password, but it was just typed successfully, so the stored copy is
-            # confirmed current (clears "changed by user" after a reset to the same value).
-            fb_update(f"/users/{uid}", {"password_verified_at": datetime.now(timezone.utc).isoformat(),
-                                        "pw_reset_requested_at": None})
-            cache_bust("all_users")
+        if not profile.get("admin_set_pw") and not profile.get("pw_reset_requested_at"):
             return
-        fb_update(f"/users/{uid}", {"admin_set_pw": _pw_encrypt(password),
-                                    "password_changed_at": datetime.now(timezone.utc).isoformat(),
-                                    "password_changed_by": "self",
-                                    "pw_reset_requested_at": None})
+        fb_update(f"/users/{uid}", {"admin_set_pw": None, "pw_reset_requested_at": None})
         cache_bust("all_users")
     except Exception as e:
-        log.warning("Could not store password for %s: %s", uid, e)
+        log.warning("Could not clear stored password for %s: %s", uid, e)
 
 
 def firebase_send_signin_link_for_reset(email: str):
@@ -25219,23 +25210,18 @@ def settings():
     # A password changed outside the app (Firebase's own reset page) makes the stored
     # copy out of date. Firebase records when the password last changed; if that is
     # newer than our copy, don't show the old password.
-    if session.get("user_role") == "admin" and FIREBASE_AVAILABLE:
-        try:
-            from firebase_admin import auth as fb_auth
-            changed_ms = {r.uid: (r.tokens_valid_after_timestamp or 0)
-                          for r in fb_auth.list_users().iterate_all()}
-            for u in all_users:
-                stale = False
-                if u.get("admin_set_pw") and u.get("password_changed_at"):
-                    try:
-                        ours_ms = max(datetime.fromisoformat(u[k]).timestamp() * 1000
-                                      for k in ("password_changed_at", "password_verified_at") if u.get(k))
-                        stale = changed_ms.get(u.get("firebase_uid"), 0) > ours_ms
-                    except ValueError:
-                        pass
-                u["_pw_stale"] = stale
-        except Exception as e:
-            log.warning("Could not check password change times: %s", e)
+    # Passwords are no longer kept: remove any copy saved by older versions.
+    _wiped = False
+    for u in all_users:
+        if u.get("admin_set_pw") and u.get("firebase_uid"):
+            try:
+                fb_update(f"/users/{u['firebase_uid']}", {"admin_set_pw": None})
+                _wiped = True
+            except Exception as e:
+                log.warning("Could not remove stored password for %s: %s", u.get("firebase_uid"), e)
+        u.pop("admin_set_pw", None)
+    if _wiped:
+        cache_bust("all_users")
     # Normalize role to lowercase so template selectattr filters match reliably
     for _u in all_users:
         if isinstance(_u, dict) and _u.get("role"):
@@ -27348,7 +27334,6 @@ def user_new():
             "monthly_salary":  _safe_float(request.form.get("monthly_salary", 0)),
             "employee_type":   request.form.get("employee_type", "").strip(),
             "commission_rate": _safe_float(request.form.get("commission_rate", 0)),
-            "admin_set_pw":    _pw_encrypt(password),
             "password_changed_at": datetime.now(timezone.utc).isoformat(),
             "password_changed_by": session.get("user_email", ""),
             "created_at":     datetime.now(timezone.utc).isoformat(),
