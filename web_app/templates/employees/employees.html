@@ -2282,7 +2282,7 @@ document.getElementById('editOwnProfileModal').addEventListener('show.bs.modal',
                 {% elif st == 'Rejected' %}
                   <span class="badge bg-danger" title="{{ e.get('review_note','') }}">Rejected</span>
                   {% if e.get('review_note') %}
-                  <div style="font-size:12px;color:#dc2626;margin-top:2px;">{{ e.review_note[:40] }}</div>
+                  <div class="text-danger" style="font-size:12px;max-width:240px;white-space:normal;margin-top:3px;"><strong>Reason:</strong> {{ e.review_note }}</div>
                   {% endif %}
                   {% if reviewed_at %}
                   <div class="text-muted small" style="margin-top:3px;">{{ reviewed_at[:10] | format_date }}</div>
@@ -2543,6 +2543,7 @@ document.getElementById('editOwnProfileModal').addEventListener('show.bs.modal',
               {% endif %}
             {% elif st == 'Rejected' %}
               <span class="badge bg-danger">Rejected</span>
+              {% if e.get('review_note') %}<div class="text-danger" style="font-size:12px;max-width:240px;white-space:normal;margin-top:3px;"><strong>Reason:</strong> {{ e.review_note }}</div>{% endif %}
               {% if reviewed_by %}
               <div class="text-muted small" style="font-size:13px;margin-top:4px;">by <strong>{{ reviewed_by }}</strong></div>
               {% if reviewed_at %}
@@ -2763,6 +2764,7 @@ document.getElementById('editOwnProfileModal').addEventListener('show.bs.modal',
                   <span class="badge bg-success">{{ cs }}</span>
                 {% elif cs == 'Rejected' %}
                   <span class="badge bg-danger">{{ cs }}</span>
+                  {% set _rn = c.get('review_note') or c.get('admin_notes') %}{% if _rn %}<div class="text-danger" style="font-size:12px;max-width:240px;white-space:normal;margin-top:3px;"><strong>Reason:</strong> {{ _rn }}</div>{% endif %}
                 {% else %}
                   <span class="badge" style="background:#fef9c3;color:#92400e;">{{ cs }}</span>
                 {% endif %}
@@ -2868,6 +2870,7 @@ document.getElementById('editOwnProfileModal').addEventListener('show.bs.modal',
                   {% endif %}
                 {% elif cs == 'Rejected' %}
                   <span class="badge bg-danger">{{ cs }}</span>
+                  {% set _rn = c.get('review_note') or c.get('admin_notes') %}{% if _rn %}<div class="text-danger" style="font-size:12px;max-width:240px;white-space:normal;margin-top:3px;"><strong>Reason:</strong> {{ _rn }}</div>{% endif %}
                 {% else %}
                   <span class="badge" style="background:#fef9c3;color:#92400e;">{{ cs }}</span>
                 {% endif %}
@@ -2954,8 +2957,8 @@ document.getElementById('editOwnProfileModal').addEventListener('show.bs.modal',
             <div class="form-text text-muted" style="font-size:13px;" id="medRateNote"></div>
           </div>
           <div class="mb-2">
-            <label class="form-label fw-semibold" style="font-size:14px;">Notes</label>
-            <input type="text" name="admin_notes" class="form-control form-control-sm"
+            <label class="form-label fw-semibold" style="font-size:14px;" id="medNotesLabel">Notes</label>
+            <input type="text" name="admin_notes" id="medNotesInput" class="form-control form-control-sm"
                    placeholder="Optional notes to employee">
           </div>
         </div>
@@ -3783,6 +3786,12 @@ window.openMedReview = function(claimId, empName, amtClaimed, action) {
     submitBtn.className = 'btn btn-sm btn-danger';
     submitBtn.textContent = 'Reject';
   }
+  const notesInput = document.getElementById('medNotesInput');
+  const notesLabel = document.getElementById('medNotesLabel');
+  notesInput.value = '';
+  notesInput.required = action !== 'approve';
+  notesLabel.innerHTML = action === 'approve' ? 'Notes' : 'Reason for rejection <span class="text-danger">*</span>';
+  notesInput.placeholder = action === 'approve' ? 'Optional notes to employee' : 'Why is this claim rejected?';
   new bootstrap.Modal(document.getElementById('medReviewModal')).show();
 };
 
