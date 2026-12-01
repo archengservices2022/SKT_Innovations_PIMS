@@ -511,6 +511,8 @@ def get_allowed_pages(role: str, custom_pages=None, uid: str = "") -> list:
     return ROLE_PAGES.get(normalize_role(role), [])
 
 def can_access(role: str, page: str, custom_pages=None, uid: str = "") -> bool:
+    if normalize_role(role) == "admin":
+        return True  # admins have full access to every page and tool
     return page in get_allowed_pages(role, custom_pages, uid)
 
 def first_page(role: str, custom_pages=None, uid: str = "") -> str:
