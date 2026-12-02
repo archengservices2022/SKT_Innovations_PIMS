@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Planner{% endblock %}
+{% block page_title %}Planner{% endblock %}
+
+{% block content %}
+<style>
+.plan-list { max-height: calc(100vh - 230px); overflow-y: auto; }
+.plan-item { display:block; padding:9px 12px; border-radius:8px; text-decoration:none; color:#0f172a; border:1px solid transparent; margin-bottom:4px; }
+.plan-item:hover { background:#f1f5f9; }
+.plan-item.active { background:#f0fdfa; border-color:#5eead4; }
+.plan-item .plan-num { font-weight:700; font-size:13.5px; }
+.plan-item .plan-name { font-size:12.5px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.plan-item .progress { height:4px; margin-top:5px; }
+</style>
+
+<div class="row g-3">
+  <div class="col-lg-3">
+    <div class="card-panel">
+      <h6 class="section-heading mb-2"><i class="bi bi-folder2-open me-1 text-teal"></i>Plans</h6>
+      <input type="text" id="planSearch" class="form-control form-control-sm mb-2" placeholder="Search projects">
+      <div class="plan-list" id="planList">
+        {% for p in plans %}
+        <a href="{{ url_for('planner', project=p.id) }}" class="plan-item {{ 'active' if p.id == selected_id }}"
+           data-search="{{ (p.number ~ ' ' ~ p.name ~ ' ' ~ p.client) | lower }}">
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <span class="plan-num">{{ p.number or '—' }}</span>
+            {% if p.progress.total %}
+            <span class="small {{ 'text-danger fw-semibold' if p.progress.overdue else 'text-muted' }}">{{ p.progress.done }}/{{ p.progress.total }}{% if p.progress.overdue %} <i class="bi bi-exclamation-triangle-fill"></i>{% endif %}</span>
+            {% endif %}
+          </div>
+          <div class="plan-name" title="{{ p.name }}">{{ p.name or p.client or '' }}</div>
+          {% if p.progress.total %}
+          <div class="progress"><div class="progress-bar" style="width:{{ p.progress.pct }}%;background:{{ '#16a34a' if p.progress.pct == 100 else '#0D9488' }};"></div></div>
+          {% endif %}
+        </a>
+        {% else %}
+        <div class="text-muted small py-3 text-center">No projects yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-9">
+    {% if project %}
+    <div class="card-panel mb-3 py-2">
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <h5 class="mb-0">{{ project.get('project_number', '') }} — {{ project.get('project_name', '') }}</h5>
+        {% set _wsc = {'Not Started':('#f1f5f9','#475569'),'In Progress':('#dbeafe','#1d4ed8'),'On Hold':('#fef3c7','#b45309'),'Completed':('#dcfce7','#15803d'),'Cancelled':('#fee2e2','#b91c1c')} %}
+        {% set _ws = project_work_status(project) %}
+        {% set _wbg, _wfg = _wsc.get(_ws, ('#f1f5f9','#475569')) %}
+        <span class="badge" style="background:{{ _wbg }};color:{{ _wfg }};font-weight:700;" title="Project Status">{{ _ws }}</span>
+        <span class="text-muted small">{{ project.get('company_name') or project.get('client_name', '') }}</span>
+        {% if 'projects' in allowed_pages %}
+        <a href="{{ url_for('project_detail', project_id=project.firebase_id) }}" class="btn btn-sm btn-outline-secondary ms-auto">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Open project
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% set planner_next = 'planner' %}
+    {% include 'partials/_planner_board.html' %}
+    {% else %}
+    <div class="card-panel text-center text-muted py-5">
+      <i class="bi bi-columns-gap fs-2 d-block mb-2"></i>Create a project first, then plan its tasks here.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function() {
+  var inp = document.getElementById('planSearch');
+  if (!inp) return;
+  inp.addEventListener('input', function() {
+    var q = this.value.trim().toLowerCase();
+    document.querySelectorAll('#planList .plan-item').forEach(function(a) {
+      a.style.display = !q || a.dataset.search.indexOf(q) >= 0 ? '' : 'none';
+    });
+  });
+  var act = document.querySelector('#planList .plan-item.active');
+  if (act) act.scrollIntoView({block: 'nearest'});
+})();
+</script>
+{% endblock %}

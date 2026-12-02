@@ -104,8 +104,8 @@
   </li>
   <li class="nav-item">
     <a class="nav-link" data-bs-toggle="tab" href="#tab-tasks" id="tasksTabLink">
-      <i class="bi bi-list-check me-1"></i>Tasks &amp; Team
-      {% if task_progress.total %}<span class="badge {{ 'bg-danger' if task_progress.overdue else 'bg-secondary' }} ms-1">{{ task_progress.done }}/{{ task_progress.total }}</span>{% endif %}
+      <i class="bi bi-columns-gap me-1"></i>Planner
+      <span id="tasksTabBadge" class="badge {{ 'bg-danger' if task_progress.overdue else 'bg-secondary' }} ms-1" style="{{ '' if task_progress.total else 'display:none;' }}">{{ task_progress.done }}/{{ task_progress.total }}</span>
     </a>
   </li>
   <li class="nav-item">
@@ -123,173 +123,21 @@
 
   <!-- ?? Overview Tab ????????????????????????????????????????????????????? -->
   <div class="tab-pane fade" id="tab-tasks">
-    <div class="row g-3">
-      <div class="col-lg-8">
-        <div class="card-panel mb-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h6 class="section-heading mb-0"><i class="bi bi-list-check me-1 text-teal"></i>Tasks</h6>
-            {% if task_progress.total %}
-            <span class="text-muted small">{{ task_progress.done }} of {{ task_progress.total }} done{% if task_progress.overdue %} · <span class="text-danger fw-semibold">{{ task_progress.overdue }} overdue</span>{% endif %}</span>
-            {% endif %}
-          </div>
-          {% if task_progress.total %}
-          <div class="mb-3"><div class="d-flex align-items-center gap-2" style="font-size:12px;">
-            <div class="progress flex-grow-1" style="height:8px;">
-              <div class="progress-bar {{ 'bg-success' if task_progress.pct == 100 else '' }}" style="width:{{ task_progress.pct }}%;{{ '' if task_progress.pct == 100 else 'background:#0D9488;' }}"></div>
-            </div>
-            <strong>{{ task_progress.pct }}%</strong>
-          </div></div>
-          {% endif %}
-          <div class="table-responsive">
-            <table class="table table-sm align-middle mb-2">
-              <thead><tr><th style="width:36px;"></th><th>Task</th><th>Assigned to</th><th>Due</th><th style="width:90px;"></th></tr></thead>
-              <tbody>
-              {% for t in project_tasks %}
-                {% set _late = not t.get('done') and t.get('due_date') and t.due_date < task_progress.today %}
-                <tr>
-                  <td><input type="checkbox" class="form-check-input" {{ 'checked' if t.get('done') }}
-                             onchange="pmToggleTask('{{ t.id }}', this)" title="Mark done"></td>
-                  <td style="{{ 'text-decoration:line-through;color:#94a3b8;' if t.get('done') }}">
-                    {{ t.get('title') }}
-                    {% if t.get('done') and t.get('done_by') %}<div class="text-muted" style="font-size:11px;">Done{% if t.get('done_at') %} {{ t.done_at[:10] | format_date }}{% endif %} by {{ t.done_by }}</div>{% endif %}
-                  </td>
-                  <td>{{ t.get('assignee_name') or '—' }}</td>
-                  <td class="{{ 'text-danger fw-semibold' if _late }}">{% if t.get('due_date') %}{{ t.due_date | format_date }}{% if _late %} <i class="bi bi-exclamation-triangle-fill" title="Overdue"></i>{% endif %}{% else %}—{% endif %}</td>
-                  <td class="text-end text-nowrap">
-                    <button class="btn btn-xs btn-outline-secondary" title="Edit"
-                            data-id="{{ t.id }}" data-title="{{ t.get('title','') | e }}" data-uid="{{ t.get('assignee_uid','') }}" data-due="{{ t.get('due_date','') }}"
-                            onclick="pmEditTask(this)"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-xs btn-outline-danger" title="Delete" onclick="pmDeleteTask('{{ t.id }}')"><i class="bi bi-trash"></i></button>
-                  </td>
-                </tr>
-              {% else %}
-                <tr><td colspan="5" class="text-center text-muted py-3">No tasks yet. Add the first step below.</td></tr>
-              {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          <div class="row g-2 align-items-end">
-            <div class="col-md-5"><label class="form-label small mb-1">New task</label>
-              <input type="text" id="pmNewTitle" class="form-control form-control-sm" placeholder="e.g. Drawings" maxlength="300"
-                     onkeydown="if(event.key==='Enter'){event.preventDefault();pmAddTask();}"></div>
-            <div class="col-md-3"><label class="form-label small mb-1">Assign to</label>
-              <select id="pmNewUid" class="form-select form-select-sm">
-                <option value="">— Nobody —</option>
-                {% for u in assignee_choices %}<option value="{{ u.uid }}">{{ u.name }}</option>{% endfor %}
-              </select></div>
-            <div class="col-md-2"><label class="form-label small mb-1">Due date</label>
-              <input type="date" id="pmNewDue" class="form-control form-control-sm"></div>
-            <div class="col-md-2"><button class="btn btn-sm btn-teal w-100" id="pmAddBtn" onclick="pmAddTask()"><i class="bi bi-plus-lg me-1"></i>Add</button></div>
-          </div>
-          <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small d-none" id="pmError"></div>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card-panel mb-3">
-          <h6 class="section-heading"><i class="bi bi-people me-1 text-teal"></i>Team</h6>
-          {% if project_team %}
-          <div class="d-flex flex-wrap gap-1 mb-3">
-            {% for m in project_team %}
-            {% set _open = project_tasks | selectattr('assignee_uid', 'equalto', m.uid) | rejectattr('done') | list | length %}
-            <span class="badge" style="background:#ccfbf1;color:#0f766e;font-size:13px;font-weight:600;">{{ m.name }}{% if _open %} · {{ _open }} open{% endif %}</span>
-            {% endfor %}
-          </div>
-          {% else %}
-          <p class="text-muted small">Nobody assigned yet. Tick the people working on this project.</p>
-          {% endif %}
-          <form method="POST" action="{{ url_for('project_team_update', project_id=project.firebase_id) }}">
-            <div style="max-height:260px;overflow:auto;border:1px solid #e2e8f0;border-radius:6px;padding:6px 10px;" class="mb-2">
-              {% for u in team_user_choices %}
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="team_uids" value="{{ u.uid }}" id="tm_{{ loop.index }}" {{ 'checked' if u.uid in team_uids }}>
-                <label class="form-check-label small" for="tm_{{ loop.index }}">{{ u.name }}</label>
-              </div>
-              {% endfor %}
-            </div>
-            <button class="btn btn-sm btn-teal w-100"><i class="bi bi-check-lg me-1"></i>Save Team</button>
-          </form>
-        </div>
-      </div>
+    <div class="d-flex justify-content-end mb-2">
+      <a href="{{ url_for('planner', project=project.firebase_id) }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-columns-gap me-1"></i>Open in Planner
+      </a>
     </div>
-
-    <div class="modal fade" id="pmEditModal" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Edit task</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-        <div class="modal-body">
-          <input type="hidden" id="pmEditId">
-          <label class="form-label small">Task</label>
-          <input type="text" id="pmEditTitle" class="form-control form-control-sm mb-2" maxlength="300">
-          <label class="form-label small">Assign to</label>
-          <select id="pmEditUid" class="form-select form-select-sm mb-2">
-            <option value="">— Nobody —</option>
-            {% for u in team_user_choices %}<option value="{{ u.uid }}">{{ u.name }}</option>{% endfor %}
-          </select>
-          <label class="form-label small">Due date</label>
-          <input type="date" id="pmEditDue" class="form-control form-control-sm">
-          <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small d-none" id="pmEditError"></div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button class="btn btn-sm btn-teal" onclick="pmSaveEdit(this)">Save</button>
-        </div>
-      </div></div>
-    </div>
-
+    {% set planner_next = 'project' %}
+    {% include 'partials/_planner_board.html' %}
     <script>
-    (function() {
-      var PID = {{ project.firebase_id | tojson }};
-      function post(url, body) {
-        return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})})
-          .then(function(r) { return r.json(); });
+    // Open the Tasks tab after a team save (?tab=tasks)
+    document.addEventListener('DOMContentLoaded', function() {
+      if (new URLSearchParams(location.search).get('tab') === 'tasks') {
+        var link = document.getElementById('tasksTabLink');
+        if (link) bootstrap.Tab.getOrCreateInstance(link).show();
       }
-      function reloadTasks() { var u = new URL(location.href); u.searchParams.set('tab', 'tasks'); u.hash = ''; location.href = u.toString(); }
-      function showErr(id, msg) { var e = document.getElementById(id); e.textContent = msg; e.classList.remove('d-none'); }
-      window.pmAddTask = function() {
-        var btn = document.getElementById('pmAddBtn');
-        var title = document.getElementById('pmNewTitle').value.trim();
-        if (!title) { showErr('pmError', 'Enter what needs to be done.'); return; }
-        btn.disabled = true;
-        post('/api/projects/' + PID + '/tasks', {title: title, assignee_uid: document.getElementById('pmNewUid').value,
-                                                  due_date: document.getElementById('pmNewDue').value})
-          .then(function(d) { if (d.success) reloadTasks(); else { btn.disabled = false; showErr('pmError', d.error || 'Could not add the task.'); } })
-          .catch(function() { btn.disabled = false; showErr('pmError', 'Network error. Please try again.'); });
-      };
-      window.pmToggleTask = function(id, cb) {
-        cb.disabled = true;
-        post('/api/projects/' + PID + '/tasks/' + id + '/toggle', {done: cb.checked})
-          .then(function(d) { if (d.success) reloadTasks(); else { cb.disabled = false; cb.checked = !cb.checked; alert(d.error || 'Could not update.'); } })
-          .catch(function() { cb.disabled = false; cb.checked = !cb.checked; alert('Network error. Please try again.'); });
-      };
-      window.pmDeleteTask = function(id) {
-        if (!confirm('Delete this task?')) return;
-        post('/api/projects/' + PID + '/tasks/' + id + '/delete')
-          .then(function(d) { if (d.success) reloadTasks(); else alert(d.error || 'Could not delete.'); });
-      };
-      window.pmEditTask = function(btn) {
-        document.getElementById('pmEditId').value = btn.dataset.id;
-        document.getElementById('pmEditTitle').value = btn.dataset.title;
-        document.getElementById('pmEditUid').value = btn.dataset.uid || '';
-        document.getElementById('pmEditDue').value = btn.dataset.due || '';
-        document.getElementById('pmEditError').classList.add('d-none');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('pmEditModal')).show();
-      };
-      window.pmSaveEdit = function(btn) {
-        btn.disabled = true;
-        post('/api/projects/' + PID + '/tasks/' + document.getElementById('pmEditId').value + '/update',
-             {title: document.getElementById('pmEditTitle').value.trim(), assignee_uid: document.getElementById('pmEditUid').value,
-              due_date: document.getElementById('pmEditDue').value})
-          .then(function(d) { if (d.success) reloadTasks(); else { btn.disabled = false; showErr('pmEditError', d.error || 'Could not save.'); } })
-          .catch(function() { btn.disabled = false; showErr('pmEditError', 'Network error. Please try again.'); });
-      };
-      // Open the Tasks tab after a save (?tab=tasks)
-      document.addEventListener('DOMContentLoaded', function() {
-        if (new URLSearchParams(location.search).get('tab') === 'tasks') {
-          var link = document.getElementById('tasksTabLink');
-          if (link) bootstrap.Tab.getOrCreateInstance(link).show();
-        }
-      });
-    })();
+    });
     </script>
   </div>
 

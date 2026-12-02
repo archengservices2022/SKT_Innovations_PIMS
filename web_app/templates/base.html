@@ -153,10 +153,36 @@
     {% endif %}
 
     {% if 'projects' in allowed_pages %}
-    <a href="{{ url_for('projects') }}"
-       class="nav-item accent-green {% if request.endpoint in ['projects','project_new','project_detail','project_edit'] %}active{% endif %}">
-      <span class="nav-icon"><i class="bi bi-kanban-fill"></i></span>
-      <span class="nav-label">Projects</span>
+    {% set proj_active = request.endpoint in ['projects','project_new','project_detail','project_edit','planner'] %}
+    <div class="nav-group">
+      <button class="nav-item accent-green nav-group-toggle w-100 {% if proj_active %}active{% endif %}"
+              onclick="toggleNavGroup(this)" type="button"
+              data-target="projSubNav"
+              style="border:none;background:none;text-align:left;cursor:pointer;">
+        <span class="nav-icon"><i class="bi bi-kanban-fill"></i></span>
+        <span class="nav-label">Projects</span>
+        <span class="nav-chevron ms-auto"><i class="bi bi-chevron-down" style="font-size:12px;transition:transform .2s;"></i></span>
+      </button>
+      <div id="projSubNav" class="nav-sub-group {% if not proj_active %}collapsed{% endif %}">
+        <a href="{{ url_for('projects') }}"
+           class="nav-item nav-sub accent-green {% if request.endpoint in ['projects','project_new','project_detail','project_edit'] %}active{% endif %}">
+          <span class="nav-icon"><i class="bi bi-folder2-open"></i></span>
+          <span class="nav-label">All Projects</span>
+        </a>
+        {% if 'planner' in allowed_pages %}
+        <a href="{{ url_for('planner') }}"
+           class="nav-item nav-sub accent-teal {% if request.endpoint == 'planner' %}active{% endif %}">
+          <span class="nav-icon"><i class="bi bi-columns-gap"></i></span>
+          <span class="nav-label">Planner</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% elif 'planner' in allowed_pages %}
+    <a href="{{ url_for('planner') }}"
+       class="nav-item accent-teal {% if request.endpoint == 'planner' %}active{% endif %}">
+      <span class="nav-icon"><i class="bi bi-columns-gap"></i></span>
+      <span class="nav-label">Planner</span>
     </a>
     {% endif %}
 

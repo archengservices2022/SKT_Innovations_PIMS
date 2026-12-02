@@ -1,0 +1,478 @@
+{# Planner board for one project. Needs: project, planner_data, project_team, team_uids,
+   team_user_choices, task_progress, planner_next ('planner' or 'project'). #}
+<style>
+.pl-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }
+.pl-summary { display:flex; align-items:center; gap:8px; font-size:13px; color:#475569; min-width:220px; }
+.pl-summary .progress { width:140px; height:8px; }
+.pl-seg { display:inline-flex; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; }
+.pl-seg button { border:0; background:#fff; padding:5px 12px; font-size:13px; color:#475569; }
+.pl-seg button.active { background:#0f172a; color:#fff; }
+.pl-board { display:flex; gap:14px; overflow-x:auto; align-items:flex-start; padding-bottom:14px; min-height:300px; }
+.pl-col { flex:0 0 272px; background:#f1f5f9; border-radius:10px; padding:10px; }
+.pl-col.drop-over { background:#ccfbf1; outline:2px dashed #0D9488; }
+.pl-col-head { display:flex; align-items:center; gap:6px; font-weight:700; font-size:14px; color:#0f172a; margin-bottom:8px; padding:0 2px; }
+.pl-col-head .pl-count { color:#94a3b8; font-weight:600; font-size:12px; }
+.pl-col-head .dropdown { margin-left:auto; }
+.pl-col-head .dropdown > button { border:0; background:none; color:#64748b; padding:0 4px; }
+.pl-add-btn { width:100%; border:1px dashed #94a3b8; background:#fff; color:#0f766e; border-radius:8px; padding:6px; font-size:13px; font-weight:600; margin-bottom:8px; }
+.pl-add-btn:hover { background:#f0fdfa; }
+.pl-add-form { background:#fff; border-radius:8px; padding:8px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+.pl-card { background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:9px 10px; margin-bottom:8px; box-shadow:0 1px 2px rgba(15,23,42,.06); cursor:pointer; }
+.pl-card:hover { border-color:#94a3b8; }
+.pl-card.dragging { opacity:.45; }
+.pl-card .pl-title { font-size:14px; color:#0f172a; line-height:1.3; word-break:break-word; }
+.pl-card.pl-done .pl-title { text-decoration:line-through; color:#94a3b8; }
+.pl-check { border:0; background:none; padding:0; color:#94a3b8; font-size:16px; line-height:1; }
+.pl-check:hover { color:#16a34a; }
+.pl-card.pl-done .pl-check { color:#16a34a; }
+.pl-meta { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:7px; }
+.pl-chip { display:inline-flex; align-items:center; gap:3px; font-size:11.5px; color:#475569; background:#f1f5f9; border-radius:4px; padding:1px 6px; }
+.pl-chip.late { background:#fee2e2; color:#b91c1c; font-weight:700; }
+.pl-chip.ok { background:#dcfce7; color:#15803d; }
+.pl-pri { font-size:11px; font-weight:700; border-radius:4px; padding:1px 6px; }
+.pl-pri.Urgent { background:#fee2e2; color:#b91c1c; }
+.pl-pri.Important { background:#ffedd5; color:#c2410c; }
+.pl-pri.Low { background:#e0f2fe; color:#0369a1; }
+.pl-av { width:26px; height:26px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:0 0 26px; }
+.pl-done-toggle { border:0; background:none; color:#475569; font-size:12.5px; font-weight:600; padding:4px 2px; }
+.pl-new-bucket { background:transparent; border:1px dashed #cbd5e1; }
+.pl-list td, .pl-list th { font-size:13px; }
+.pl-list tr { cursor:pointer; }
+.pl-cl-item { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.pl-cl-item input[type=text] { flex:1; }
+</style>
+
+<div class="pl-toolbar">
+  <div class="pl-summary">
+    <div class="progress"><div class="progress-bar" id="plBar" style="width:0%;background:#0D9488;"></div></div>
+    <span id="plSummary"></span>
+  </div>
+  <div class="d-flex align-items-center gap-1">
+    <span class="small text-muted">Group by</span>
+    <select id="plGroup" class="form-select form-select-sm" style="width:auto;">
+      <option value="bucket">Bucket</option>
+      <option value="progress">Progress</option>
+      <option value="assigned">Assigned to</option>
+      <option value="priority">Priority</option>
+    </select>
+  </div>
+  <div class="form-check form-switch mb-0 small">
+    <input class="form-check-input" type="checkbox" id="plMine">
+    <label class="form-check-label" for="plMine">Only my tasks</label>
+  </div>
+  <div class="pl-seg ms-auto">
+    <button type="button" data-view="board"><i class="bi bi-kanban me-1"></i>Board</button>
+    <button type="button" data-view="list"><i class="bi bi-list-ul me-1"></i>List</button>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#plTeamModal">
+    <span id="plTeamAvatars" class="me-1"></span><i class="bi bi-people me-1"></i>Team
+  </button>
+</div>
+
+<div id="plBoard" class="pl-board"></div>
+<div id="plList" class="card-panel" style="display:none;"></div>
+
+<!-- Task details -->
+<div class="modal fade" id="plTaskModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <input type="text" id="plmTitle" class="form-control fw-semibold border-0 ps-0" style="font-size:18px;" maxlength="300" placeholder="Task name">
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label small fw-semibold">Bucket</label><select id="plmBucket" class="form-select form-select-sm"></select></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Progress</label><select id="plmProgress" class="form-select form-select-sm"></select></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Priority</label><select id="plmPriority" class="form-select form-select-sm"></select></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Assigned to</label><select id="plmAssignee" class="form-select form-select-sm"></select></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Start date</label><input type="date" id="plmStart" class="form-control form-control-sm"></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Due date</label><input type="date" id="plmDue" class="form-control form-control-sm"></div>
+          <div class="col-12"><label class="form-label small fw-semibold">Notes</label>
+            <textarea id="plmNotes" class="form-control form-control-sm" rows="3" maxlength="3000" placeholder="Type a description or add notes here"></textarea></div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Checklist <span class="text-muted fw-normal" id="plmClCount"></span></label>
+            <div id="plmChecklist"></div>
+            <div class="input-group input-group-sm mt-1">
+              <input type="text" id="plmClNew" class="form-control" placeholder="Add an item" maxlength="200">
+              <button class="btn btn-outline-secondary" type="button" id="plmClAdd">Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="text-muted mt-3" style="font-size:12px;" id="plmInfo"></div>
+        <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small d-none" id="plmError"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-danger me-auto" id="plmDelete"><i class="bi bi-trash me-1"></i>Delete</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-sm btn-teal" id="plmSave"><i class="bi bi-check-lg me-1"></i>Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Team -->
+<div class="modal fade" id="plTeamModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="POST" action="{{ url_for('project_team_update', project_id=project.firebase_id) }}">
+      <input type="hidden" name="next" value="{{ planner_next }}">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-people me-2"></i>Team</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <p class="text-muted small mb-2">Tick the people working on this project. Anyone you assign a task to is added automatically.</p>
+        <div style="max-height:320px;overflow:auto;">
+          {% for u in team_user_choices %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="team_uids" value="{{ u.uid }}" id="plt_{{ loop.index }}" {{ 'checked' if u.uid in team_uids }}>
+            <label class="form-check-label" for="plt_{{ loop.index }}">{{ u.name }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-sm btn-teal"><i class="bi bi-check-lg me-1"></i>Save Team</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  var PID = {{ project.firebase_id | tojson }};
+  var MY_UID = {{ (session.get('user_uid') or '') | tojson }};
+  var D = {{ planner_data | tojson }};
+  var tasks = D.tasks, buckets = D.buckets, users = D.users, team = D.team, today = D.today;
+  var PROG = D.progress, PRI = D.priorities;
+  var userById = {}; users.forEach(function(u) { userById[u.uid] = u; });
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var groupBy = lsGet('plGroup') || 'bucket', view = lsGet('plView') || 'board', mine = lsGet('plMine') === '1';
+  var showDone = {}, addingCol = null, editing = null, editCl = [];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function initials(n) { n = (n || '').trim(); if (!n) return '?'; var p = n.split(/\s+/); return ((p[0][0] || '') + (p.length > 1 ? p[p.length - 1][0] : (p[0][1] || ''))).toUpperCase(); }
+  function colorFor(s) { var h = 0; s = s || ''; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return 'hsl(' + h + ',55%,42%)'; }
+  function avatar(uid, name) { name = name || (userById[uid] || {}).name || ''; return '<span class="pl-av" style="background:' + colorFor(uid || name) + ';" title="' + esc(name) + '">' + esc(initials(name)) + '</span>'; }
+  function fmtDate(d) { if (!d) return ''; var p = d.split('-'); return p.length === 3 ? p[1] + '/' + p[2] : d; }
+  function fmtFull(d) { if (!d) return ''; var p = d.split('-'); return p.length === 3 ? p[1] + '-' + p[2] + '-' + p[0] : d; }
+  function isDone(t) { return t.progress === 'Completed'; }
+  function isLate(t) { return !isDone(t) && t.due_date && t.due_date < today; }
+  function byId(id) { for (var i = 0; i < tasks.length; i++) if (tasks[i].id === id) return tasks[i]; return null; }
+  function post(url, body) {
+    return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})})
+      .then(function(r) { return r.json(); });
+  }
+  function visible() { return mine ? tasks.filter(function(t) { return t.assignee_uid === MY_UID; }) : tasks; }
+
+  function groupKey(t) {
+    if (groupBy === 'bucket') return t.bucket || buckets[0];
+    if (groupBy === 'progress') return t.progress;
+    if (groupBy === 'priority') return t.priority || 'Medium';
+    return t.assignee_uid || '';
+  }
+  function columns() {
+    if (groupBy === 'bucket') return buckets.map(function(b) { return {key: b, label: b}; });
+    if (groupBy === 'progress') return PROG.map(function(p) { return {key: p, label: p}; });
+    if (groupBy === 'priority') return PRI.map(function(p) { return {key: p, label: p}; });
+    var seen = {}, cols = [{key: '', label: 'Unassigned'}];
+    team.concat(tasks.map(function(t) { return t.assignee_uid; })).forEach(function(uid) {
+      if (uid && !seen[uid] && userById[uid]) { seen[uid] = 1; cols.push({key: uid, label: userById[uid].name, uid: uid}); }
+    });
+    return cols;
+  }
+  function patchFor(key) {
+    if (groupBy === 'bucket') return {bucket: key};
+    if (groupBy === 'progress') return {progress: key};
+    if (groupBy === 'priority') return {priority: key};
+    return {assignee_uid: key};
+  }
+
+  function summary() {
+    var total = tasks.length, done = tasks.filter(isDone).length, late = tasks.filter(isLate).length;
+    var pct = total ? Math.round(done * 100 / total) : 0;
+    document.getElementById('plBar').style.width = pct + '%';
+    document.getElementById('plSummary').innerHTML = total
+      ? '<strong>' + pct + '%</strong> · ' + done + ' of ' + total + ' done' + (late ? ' · <span class="text-danger fw-semibold">' + late + ' late</span>' : '')
+      : 'No tasks yet';
+    var badge = document.getElementById('tasksTabBadge');
+    if (badge) { badge.textContent = done + '/' + total; badge.style.display = total ? '' : 'none'; badge.className = 'badge ms-1 ' + (late ? 'bg-danger' : 'bg-secondary'); }
+    document.getElementById('plTeamAvatars').innerHTML = team.slice(0, 4).map(function(uid) { return avatar(uid); }).join('');
+  }
+
+  function card(t) {
+    var cl = t.checklist || [], cd = cl.filter(function(i) { return i.done; }).length;
+    var chips = '';
+    if (t.priority && t.priority !== 'Medium') chips += '<span class="pl-pri ' + esc(t.priority) + '">' + (t.priority === 'Low' ? '↓ ' : '! ') + esc(t.priority) + '</span>';
+    if (t.progress === 'In progress') chips += '<span class="pl-chip" title="In progress"><i class="bi bi-circle-half"></i></span>';
+    if (t.due_date) chips += '<span class="pl-chip ' + (isLate(t) ? 'late' : (isDone(t) ? 'ok' : '')) + '" title="Due ' + esc(fmtFull(t.due_date)) + '"><i class="bi bi-calendar3"></i> ' + esc(fmtDate(t.due_date)) + '</span>';
+    if (cl.length) chips += '<span class="pl-chip" title="Checklist"><i class="bi bi-check2-square"></i> ' + cd + '/' + cl.length + '</span>';
+    if (t.notes) chips += '<span class="pl-chip" title="Has notes"><i class="bi bi-text-left"></i></span>';
+    return '<div class="pl-card' + (isDone(t) ? ' pl-done' : '') + '" draggable="true" data-id="' + esc(t.id) + '">' +
+      '<div class="d-flex gap-2 align-items-start">' +
+        '<button type="button" class="pl-check" data-act="complete" title="' + (isDone(t) ? 'Mark incomplete' : 'Mark complete') + '"><i class="bi ' + (isDone(t) ? 'bi-check-circle-fill' : 'bi-circle') + '"></i></button>' +
+        '<div class="pl-title">' + esc(t.title) + '</div>' +
+      '</div>' +
+      '<div class="pl-meta">' + chips + '<span class="ms-auto">' + (t.assignee_uid ? avatar(t.assignee_uid, t.assignee_name) : '') + '</span></div>' +
+    '</div>';
+  }
+
+  function addForm(key) {
+    var assignSel = '<option value="">Assign</option>' + users.map(function(u) {
+      var pre = (groupBy === 'assigned' && key === u.uid) ? ' selected' : '';
+      return '<option value="' + esc(u.uid) + '"' + pre + '>' + esc(u.name) + '</option>'; }).join('');
+    return '<div class="pl-add-form">' +
+      '<input type="text" class="form-control form-control-sm mb-1" id="plAddTitle" placeholder="Enter a task name" maxlength="300">' +
+      '<input type="date" class="form-control form-control-sm mb-1" id="plAddDue" title="Due date">' +
+      (groupBy === 'assigned' ? '' : '<select class="form-select form-select-sm mb-1" id="plAddUid">' + assignSel + '</select>') +
+      '<div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-teal flex-grow-1" data-act="add-save">Add task</button>' +
+      '<button type="button" class="btn btn-sm btn-light" data-act="add-cancel">Cancel</button></div></div>';
+  }
+
+  function renderBoard() {
+    var list = visible(), html = '';
+    columns().forEach(function(c, ci) {
+      var colTasks = list.filter(function(t) { return groupKey(t) === c.key; });
+      var split = groupBy !== 'progress';
+      var open = split ? colTasks.filter(function(t) { return !isDone(t); }) : colTasks;
+      var done = split ? colTasks.filter(isDone) : [];
+      var head = (c.uid ? avatar(c.uid) : '') + '<span>' + esc(c.label) + '</span><span class="pl-count">' + colTasks.length + '</span>';
+      if (groupBy === 'bucket') {
+        head += '<div class="dropdown"><button type="button" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' title="Bucket options"><i class="bi bi-three-dots"></i></button>' +
+          '<ul class="dropdown-menu dropdown-menu-end">' +
+          '<li><a class="dropdown-item" href="#" data-act="b-rename">Rename</a></li>' +
+          (ci > 0 ? '<li><a class="dropdown-item" href="#" data-act="b-left">Move left</a></li>' : '') +
+          (ci < buckets.length - 1 ? '<li><a class="dropdown-item" href="#" data-act="b-right">Move right</a></li>' : '') +
+          (buckets.length > 1 ? '<li><a class="dropdown-item text-danger" href="#" data-act="b-delete">Delete</a></li>' : '') +
+          '</ul></div>';
+      }
+      html += '<div class="pl-col" data-key="' + esc(c.key) + '"><div class="pl-col-head">' + head + '</div>' +
+        (addingCol === c.key ? addForm(c.key) : '<button type="button" class="pl-add-btn" data-act="add"><i class="bi bi-plus-lg me-1"></i>Add task</button>') +
+        '<div class="pl-cards">' + open.map(card).join('') +
+        (done.length ? '<button type="button" class="pl-done-toggle" data-act="toggle-done"><i class="bi bi-chevron-' + (showDone[c.key] ? 'down' : 'right') + ' me-1"></i>Completed ' + done.length + '</button>' + (showDone[c.key] ? done.map(card).join('') : '') : '') +
+        '</div></div>';
+    });
+    if (groupBy === 'bucket') {
+      html += '<div class="pl-col pl-new-bucket"><input type="text" id="plNewBucket" class="form-control form-control-sm mb-1" placeholder="Add new bucket" maxlength="60">' +
+        '<button type="button" class="btn btn-sm btn-outline-secondary w-100" data-act="b-add"><i class="bi bi-plus-lg me-1"></i>Add bucket</button></div>';
+    }
+    var board = document.getElementById('plBoard');
+    board.innerHTML = html;
+    var at = document.getElementById('plAddTitle');
+    if (at) at.focus();
+  }
+
+  function renderList() {
+    var list = visible().slice().sort(function(a, b) {
+      return (isDone(a) - isDone(b)) || String(a.due_date || '9999').localeCompare(String(b.due_date || '9999'));
+    });
+    var rows = list.map(function(t) {
+      return '<tr data-id="' + esc(t.id) + '"' + (isDone(t) ? ' style="color:#94a3b8;"' : '') + '>' +
+        '<td style="width:30px;"><button type="button" class="pl-check" data-act="complete"><i class="bi ' + (isDone(t) ? 'bi-check-circle-fill text-success' : 'bi-circle') + '"></i></button></td>' +
+        '<td' + (isDone(t) ? ' style="text-decoration:line-through;"' : '') + '>' + esc(t.title) + '</td>' +
+        '<td>' + esc(t.bucket || buckets[0]) + '</td><td>' + esc(t.progress) + '</td>' +
+        '<td>' + (t.priority && t.priority !== 'Medium' ? '<span class="pl-pri ' + esc(t.priority) + '">' + esc(t.priority) + '</span>' : 'Medium') + '</td>' +
+        '<td>' + (t.assignee_uid ? avatar(t.assignee_uid, t.assignee_name) + ' ' + esc(t.assignee_name) : '—') + '</td>' +
+        '<td class="' + (isLate(t) ? 'text-danger fw-semibold' : '') + '">' + (t.due_date ? esc(fmtFull(t.due_date)) : '—') + '</td></tr>';
+    }).join('');
+    document.getElementById('plList').innerHTML =
+      '<div class="table-responsive"><table class="table table-hover align-middle mb-0 pl-list"><thead><tr><th></th><th>Task</th><th>Bucket</th><th>Progress</th><th>Priority</th><th>Assigned to</th><th>Due</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="7" class="text-center text-muted py-4">No tasks yet. Switch to Board and click "Add task".</td></tr>') + '</tbody></table></div>';
+  }
+
+  function render() {
+    summary();
+    document.getElementById('plBoard').style.display = view === 'board' ? '' : 'none';
+    document.getElementById('plList').style.display = view === 'list' ? '' : 'none';
+    document.querySelectorAll('.pl-seg button').forEach(function(b) { b.classList.toggle('active', b.dataset.view === view); });
+    if (view === 'board') renderBoard(); else renderList();
+  }
+
+  function applyLocal(t, patch) {
+    Object.keys(patch).forEach(function(k) { t[k] = patch[k]; });
+    if ('assignee_uid' in patch) {
+      t.assignee_name = patch.assignee_uid ? (userById[patch.assignee_uid] || {}).name || '' : '';
+      if (patch.assignee_uid && team.indexOf(patch.assignee_uid) < 0) team.push(patch.assignee_uid);
+    }
+    if ('progress' in patch) t.done = patch.progress === 'Completed';
+  }
+  function save(id, patch) {
+    var t = byId(id); if (!t) return Promise.resolve();
+    applyLocal(t, patch); render();
+    return post('/api/projects/' + PID + '/tasks/' + id + '/update', patch).then(function(d) {
+      if (!d.success) { alert(d.error || 'Could not save.'); location.reload(); return; }
+      var i = tasks.indexOf(t); if (i >= 0 && d.task) { tasks[i] = d.task; render(); }
+    }).catch(function() { alert('Network error. Please try again.'); location.reload(); });
+  }
+  function bucketAction(body) {
+    return post('/api/projects/' + PID + '/buckets', body).then(function(d) {
+      if (!d.success) { alert(d.error || 'Could not update buckets.'); return; }
+      if (body.action === 'rename') tasks.forEach(function(t) { if ((t.bucket || buckets[0]) === body.name) t.bucket = body.new_name; });
+      if (body.action === 'delete') tasks.forEach(function(t) { if ((t.bucket || buckets[0]) === body.name) t.bucket = d.buckets[0]; });
+      buckets = d.buckets; render();
+    });
+  }
+  function addTask(key) {
+    var title = (document.getElementById('plAddTitle').value || '').trim();
+    if (!title) { document.getElementById('plAddTitle').focus(); return; }
+    var body = {title: title, due_date: document.getElementById('plAddDue').value};
+    var us = document.getElementById('plAddUid'); if (us) body.assignee_uid = us.value;
+    var p = patchFor(key); Object.keys(p).forEach(function(k) { body[k] = p[k]; });
+    if (groupBy !== 'bucket') body.bucket = buckets[0];
+    post('/api/projects/' + PID + '/tasks', body).then(function(d) {
+      if (!d.success) { alert(d.error || 'Could not add the task.'); return; }
+      tasks.push(d.task);
+      if (d.task.assignee_uid && team.indexOf(d.task.assignee_uid) < 0) team.push(d.task.assignee_uid);
+      render();   // form stays open for the next task
+    }).catch(function() { alert('Network error. Please try again.'); });
+  }
+
+  // ── Task details modal ──
+  function fillSelect(id, opts, val) {
+    document.getElementById(id).innerHTML = opts.map(function(o) {
+      var v = typeof o === 'string' ? o : o.v, l = typeof o === 'string' ? o : o.l;
+      return '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('');
+  }
+  function renderCl() {
+    var box = document.getElementById('plmChecklist');
+    box.innerHTML = editCl.map(function(it, i) {
+      return '<div class="pl-cl-item"><input type="checkbox" class="form-check-input mt-0" data-cl="' + i + '"' + (it.done ? ' checked' : '') + '>' +
+        '<input type="text" class="form-control form-control-sm" data-cltext="' + i + '" value="' + esc(it.text) + '" maxlength="200"' + (it.done ? ' style="text-decoration:line-through;color:#94a3b8;"' : '') + '>' +
+        '<button type="button" class="btn btn-sm btn-link text-danger p-0" data-clrm="' + i + '" title="Remove"><i class="bi bi-x-lg"></i></button></div>';
+    }).join('');
+    var d = editCl.filter(function(i) { return i.done; }).length;
+    document.getElementById('plmClCount').textContent = editCl.length ? '(' + d + '/' + editCl.length + ')' : '';
+  }
+  function openTask(id) {
+    var t = byId(id); if (!t) return;
+    editing = id; editCl = (t.checklist || []).map(function(i) { return {text: i.text, done: !!i.done}; });
+    document.getElementById('plmTitle').value = t.title || '';
+    fillSelect('plmBucket', buckets, t.bucket || buckets[0]);
+    fillSelect('plmProgress', PROG, t.progress);
+    fillSelect('plmPriority', PRI, t.priority || 'Medium');
+    fillSelect('plmAssignee', [{v: '', l: '— Unassigned —'}].concat(users.map(function(u) { return {v: u.uid, l: u.name}; })), t.assignee_uid || '');
+    document.getElementById('plmStart').value = t.start_date || '';
+    document.getElementById('plmDue').value = t.due_date || '';
+    document.getElementById('plmNotes').value = t.notes || '';
+    document.getElementById('plmClNew').value = '';
+    var info = [];
+    if (t.created_by) info.push('Created by ' + t.created_by + (t.created_at ? ' on ' + fmtFull(t.created_at.slice(0, 10)) : ''));
+    if (isDone(t) && t.done_by) info.push('Completed by ' + t.done_by + (t.done_at ? ' on ' + fmtFull(t.done_at.slice(0, 10)) : ''));
+    document.getElementById('plmInfo').textContent = info.join(' · ');
+    document.getElementById('plmError').classList.add('d-none');
+    renderCl();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('plTaskModal')).show();
+  }
+  function clAdd() {
+    var inp = document.getElementById('plmClNew'), v = inp.value.trim();
+    if (!v) return; editCl.push({text: v, done: false}); inp.value = ''; renderCl(); inp.focus();
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('plGroup').value = groupBy;
+    document.getElementById('plMine').checked = mine;
+    document.getElementById('plGroup').addEventListener('change', function() { groupBy = this.value; addingCol = null; lsSet('plGroup', groupBy); render(); });
+    document.getElementById('plMine').addEventListener('change', function() { mine = this.checked; lsSet('plMine', mine ? '1' : '0'); render(); });
+    document.querySelectorAll('.pl-seg button').forEach(function(b) {
+      b.addEventListener('click', function() { view = b.dataset.view; lsSet('plView', view); render(); });
+    });
+
+    var board = document.getElementById('plBoard');
+    board.addEventListener('click', function(e) {
+      var el = e.target.closest('[data-act]'), cardEl = e.target.closest('.pl-card'), col = e.target.closest('.pl-col');
+      var key = col ? col.dataset.key : null;
+      if (el) {
+        var act = el.dataset.act;
+        if (el.tagName === 'A') e.preventDefault();
+        if (act === 'complete' && cardEl) { var t = byId(cardEl.dataset.id); save(t.id, {progress: isDone(t) ? 'Not started' : 'Completed'}); return; }
+        if (act === 'add') { addingCol = key; render(); return; }
+        if (act === 'add-cancel') { addingCol = null; render(); return; }
+        if (act === 'add-save') { addTask(key); return; }
+        if (act === 'toggle-done') { showDone[key] = !showDone[key]; render(); return; }
+        if (act === 'b-add') { var n = document.getElementById('plNewBucket').value.trim(); if (n) bucketAction({action: 'add', name: n}); return; }
+        if (act === 'b-rename') { var nn = prompt('Rename bucket', key); if (nn && nn.trim() && nn.trim() !== key) bucketAction({action: 'rename', name: key, new_name: nn.trim()}); return; }
+        if (act === 'b-delete') { if (confirm('Delete bucket "' + key + '"? Its tasks move to the first bucket.')) bucketAction({action: 'delete', name: key}); return; }
+        if (act === 'b-left' || act === 'b-right') { bucketAction({action: 'move', name: key, direction: act === 'b-left' ? 'left' : 'right'}); return; }
+        return;
+      }
+      if (cardEl) openTask(cardEl.dataset.id);
+    });
+    board.addEventListener('keydown', function(e) {
+      if (e.target.id === 'plAddTitle' && e.key === 'Enter') { e.preventDefault(); addTask(e.target.closest('.pl-col').dataset.key); }
+      if (e.target.id === 'plAddTitle' && e.key === 'Escape') { addingCol = null; render(); }
+      if (e.target.id === 'plNewBucket' && e.key === 'Enter') { e.preventDefault(); var n = e.target.value.trim(); if (n) bucketAction({action: 'add', name: n}); }
+    });
+    // drag and drop between columns
+    var dragId = null;
+    board.addEventListener('dragstart', function(e) {
+      var c = e.target.closest && e.target.closest('.pl-card'); if (!c) return;
+      dragId = c.dataset.id; c.classList.add('dragging');
+      try { e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
+    });
+    board.addEventListener('dragend', function(e) {
+      var c = e.target.closest && e.target.closest('.pl-card'); if (c) c.classList.remove('dragging');
+      board.querySelectorAll('.drop-over').forEach(function(x) { x.classList.remove('drop-over'); });
+    });
+    board.addEventListener('dragover', function(e) {
+      var col = e.target.closest('.pl-col'); if (!col || !dragId || col.classList.contains('pl-new-bucket')) return;
+      e.preventDefault();
+      board.querySelectorAll('.drop-over').forEach(function(x) { if (x !== col) x.classList.remove('drop-over'); });
+      col.classList.add('drop-over');
+    });
+    board.addEventListener('drop', function(e) {
+      var col = e.target.closest('.pl-col'); if (!col || !dragId || col.classList.contains('pl-new-bucket')) return;
+      e.preventDefault(); col.classList.remove('drop-over');
+      var t = byId(dragId); dragId = null; if (!t) return;
+      if (groupKey(t) !== col.dataset.key) save(t.id, patchFor(col.dataset.key));
+    });
+
+    document.getElementById('plList').addEventListener('click', function(e) {
+      var row = e.target.closest('tr[data-id]'); if (!row) return;
+      if (e.target.closest('[data-act="complete"]')) { var t = byId(row.dataset.id); save(t.id, {progress: isDone(t) ? 'Not started' : 'Completed'}); return; }
+      openTask(row.dataset.id);
+    });
+
+    // modal
+    document.getElementById('plmClAdd').addEventListener('click', clAdd);
+    document.getElementById('plmClNew').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); clAdd(); } });
+    document.getElementById('plmChecklist').addEventListener('change', function(e) {
+      if (e.target.dataset.cl !== undefined) { editCl[+e.target.dataset.cl].done = e.target.checked; renderCl(); }
+    });
+    document.getElementById('plmChecklist').addEventListener('input', function(e) {
+      if (e.target.dataset.cltext !== undefined) editCl[+e.target.dataset.cltext].text = e.target.value;
+    });
+    document.getElementById('plmChecklist').addEventListener('click', function(e) {
+      var b = e.target.closest('[data-clrm]'); if (b) { editCl.splice(+b.dataset.clrm, 1); renderCl(); }
+    });
+    document.getElementById('plmSave').addEventListener('click', function() {
+      var title = document.getElementById('plmTitle').value.trim();
+      if (!title) { var er = document.getElementById('plmError'); er.textContent = 'Enter a task name.'; er.classList.remove('d-none'); return; }
+      var patch = {title: title,
+        bucket: document.getElementById('plmBucket').value,
+        progress: document.getElementById('plmProgress').value,
+        priority: document.getElementById('plmPriority').value,
+        assignee_uid: document.getElementById('plmAssignee').value,
+        start_date: document.getElementById('plmStart').value,
+        due_date: document.getElementById('plmDue').value,
+        notes: document.getElementById('plmNotes').value,
+        checklist: editCl.filter(function(i) { return i.text.trim(); })};
+      var t = byId(editing);
+      if (t && t.progress === patch.progress) delete patch.progress;   // keep who/when it was completed
+      bootstrap.Modal.getInstance(document.getElementById('plTaskModal')).hide();
+      save(editing, patch);
+    });
+    document.getElementById('plmDelete').addEventListener('click', function() {
+      if (!editing || !confirm('Delete this task?')) return;
+      var id = editing;
+      post('/api/projects/' + PID + '/tasks/' + id + '/delete').then(function(d) {
+        if (!d.success) { alert(d.error || 'Could not delete.'); return; }
+        tasks = tasks.filter(function(t) { return t.id !== id; });
+        bootstrap.Modal.getInstance(document.getElementById('plTaskModal')).hide();
+        render();
+      });
+    });
+
+    render();
+  });
+})();
+</script>
