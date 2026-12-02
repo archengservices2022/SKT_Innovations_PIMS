@@ -155,7 +155,7 @@
                   </td>
                   <td>{{ t.get('assignee_name') or '—' }}</td>
                   <td class="{{ 'text-danger fw-semibold' if _late }}">{% if t.get('due_date') %}{{ t.due_date | format_date }}{% if _late %} <i class="bi bi-exclamation-triangle-fill" title="Overdue"></i>{% endif %}{% else %}—{% endif %}</td>
-                  <td class="text-end">
+                  <td class="text-end text-nowrap">
                     <button class="btn btn-xs btn-outline-secondary" title="Edit"
                             data-id="{{ t.id }}" data-title="{{ t.get('title','') | e }}" data-uid="{{ t.get('assignee_uid','') }}" data-due="{{ t.get('due_date','') }}"
                             onclick="pmEditTask(this)"><i class="bi bi-pencil"></i></button>
