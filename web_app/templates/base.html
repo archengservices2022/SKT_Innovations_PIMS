@@ -152,18 +152,19 @@
     </a>
     {% endif %}
 
+    {% if 'planner' in allowed_pages %}
+    <a href="{{ url_for('planner') }}"
+       class="nav-item accent-teal {% if request.endpoint == 'planner' %}active{% endif %}">
+      <span class="nav-icon"><i class="bi bi-columns-gap"></i></span>
+      <span class="nav-label">Planner</span>
+    </a>
+    {% endif %}
+
     {% if 'projects' in allowed_pages %}
     <a href="{{ url_for('projects') }}"
        class="nav-item accent-green {% if request.endpoint in ['projects','project_new','project_detail','project_edit'] %}active{% endif %}">
       <span class="nav-icon"><i class="bi bi-kanban-fill"></i></span>
       <span class="nav-label">Projects</span>
-    </a>
-    {% endif %}
-    {% if 'planner' in allowed_pages %}
-    <a href="{{ url_for('planner') }}"
-       class="nav-item {{ 'nav-sub' if 'projects' in allowed_pages }} accent-teal {% if request.endpoint == 'planner' %}active{% endif %}">
-      <span class="nav-icon"><i class="bi bi-columns-gap"></i></span>
-      <span class="nav-label">Planner</span>
     </a>
     {% endif %}
 
