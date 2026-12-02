@@ -170,9 +170,15 @@
           <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm"
                  placeholder="Search projects" style="width:200px;">
           <select name="status" class="form-select form-select-sm" style="width:150px;">
-            <option value="">All Statuses</option>
+            <option value="">All Payment Statuses</option>
             {% for s in statuses %}
             <option value="{{ s }}" {{ 'selected' if status_filter == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <select name="work" class="form-select form-select-sm" style="width:170px;" title="Project Status">
+            <option value="">All Project Statuses</option>
+            {% for w in PROJECT_WORK_STATUSES %}
+            <option value="{{ w }}" {{ 'selected' if work_filter == w }}>{{ w }}{% if work_counts %} ({{ work_counts.get(w, 0) }}){% endif %}</option>
             {% endfor %}
           </select>
           <select name="client" class="form-select form-select-sm" style="width:190px;">
@@ -208,20 +214,21 @@
         <button type="submit" class="btn btn-sm btn-outline-secondary">
           <i class="bi bi-search me-1"></i>Apply
         </button>
-        {% if search or status_filter or overdue_filter or date_from or date_to or client_filter or plant_filter %}
+        {% if search or status_filter or work_filter or overdue_filter or date_from or date_to or client_filter or plant_filter %}
         <a href="{{ url_for('projects') }}" class="btn btn-sm btn-outline-secondary">
           <i class="bi bi-x-lg me-1"></i>Clear
         </a>
         {% endif %}
       </div>
     </form>
-        {% if search or status_filter or overdue_filter or date_from or date_to or client_filter or plant_filter %}
+        {% if search or status_filter or work_filter or overdue_filter or date_from or date_to or client_filter or plant_filter %}
         <div class="alert alert-light py-1 px-3 mt-2 small d-flex align-items-center gap-2"
              style="border-left:3px solid #0D9488;">
           <i class="bi bi-funnel text-teal"></i>
           <span>
             {% if date_from and date_to %}{{ date_from }} to {{ date_to }}{% elif date_from %}From {{ date_from }}{% elif date_to %}Up to {{ date_to }}{% endif %}
-            {% if status_filter %} — Status: <strong>{{ status_filter }}</strong>{% endif %}
+            {% if work_filter %} — Project Status: <strong>{{ work_filter }}</strong>{% endif %}
+            {% if status_filter %} — Payment Status: <strong>{{ status_filter }}</strong>{% endif %}
             {% if overdue_filter %} — <strong class="text-danger">Overdue payments only</strong>{% endif %}
             {% if client_filter %} — Client: <strong>{{ client_filter }}</strong>{% endif %}
             {% if plant_filter %} — Plant: <strong>{{ plant_filter }}</strong>{% endif %}
@@ -248,7 +255,8 @@
               <th class="text-end">Contract Value</th>
               <th class="text-end">Paid</th>
               <th class="text-end">Outstanding</th>
-              <th>Status</th>
+              <th>Project Status</th>
+              <th>Payment Status</th>
               <th></th>
             </tr>
           </thead>
@@ -295,6 +303,16 @@
               <td class="text-end text-success">{{ currency_symbol }}{{ "{:,.2f}".format(p.get('amount_paid',0)|float) }}</td>
               {% set _owed = [p.get('contract_value',0)|float - p.get('amount_paid',0)|float, 0]|max %}
               <td class="text-end {{ 'text-danger' if _owed > 0 else 'text-muted' }}">{{ currency_symbol }}{{ "{:,.2f}".format(_owed) }}</td>
+              <td onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">
+                {% set _wsc = {'Not Started':('#f1f5f9','#475569'),'In Progress':('#dbeafe','#1d4ed8'),'On Hold':('#fef3c7','#b45309'),'Completed':('#dcfce7','#15803d'),'Cancelled':('#fee2e2','#b91c1c')} %}
+                {% set _ws = p.get('_work_status') or project_work_status(p) %}
+                {% set _wbg, _wfg = _wsc.get(_ws, ('#f1f5f9','#475569')) %}
+                <select class="form-select form-select-sm work-status-select" data-id="{{ p.firebase_id }}" data-prev="{{ _ws }}"
+                        onchange="saveWorkStatus(this)" title="Change project status"
+                        style="width:auto;min-width:130px;font-size:12px;font-weight:700;padding:2px 26px 2px 8px;border-radius:999px;background-color:{{ _wbg }};color:{{ _wfg }};border-color:{{ _wbg }};">
+                  {% for w in PROJECT_WORK_STATUSES %}<option value="{{ w }}" {{ 'selected' if _ws == w }}>{{ w }}</option>{% endfor %}
+                </select>
+              </td>
               <td>
                 <span class="badge status-{{ p.get('status','Not Started')|lower|replace(' ','-') }}">
                   {{ p.get('status','Not Started') }}
@@ -314,7 +332,7 @@
             </tr>
             {% else %}
             <tr>
-              <td colspan="11" class="text-center text-muted py-5">
+              <td colspan="12" class="text-center text-muted py-5">
                 <i class="bi bi-kanban fs-2 d-block mb-2"></i>
                 No projects found.
               </td>
@@ -328,7 +346,7 @@
               <td class="text-end">{{ currency_symbol }}{{ "{:,.2f}".format(p_total_cv) }}</td>
               <td class="text-end text-success">{{ currency_symbol }}{{ "{:,.2f}".format(p_total_paid) }}</td>
               <td class="text-end text-danger">{{ currency_symbol }}{{ "{:,.2f}".format(p_outstanding) }}</td>
-              <td colspan="2"></td>
+              <td colspan="3"></td>
             </tr>
           </tfoot>
           {% endif %}
@@ -467,6 +485,27 @@
 
 {% block scripts %}
 <script>
+// Project Status dropdown in the list: saves straight away
+var WORK_STATUS_COLORS = {'Not Started':['#f1f5f9','#475569'],'In Progress':['#dbeafe','#1d4ed8'],'On Hold':['#fef3c7','#b45309'],'Completed':['#dcfce7','#15803d'],'Cancelled':['#fee2e2','#b91c1c']};
+function saveWorkStatus(sel) {
+  var val = sel.value, prev = sel.dataset.prev;
+  sel.disabled = true;
+  var fd = new FormData();
+  fd.append('work_status', val);
+  fetch('/projects/' + encodeURIComponent(sel.dataset.id) + '/work-status', {
+    method: 'POST', body: fd, headers: {'X-Requested-With': 'fetch'}
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    sel.disabled = false;
+    if (!data.success) { alert(data.error || 'Could not update project status.'); sel.value = prev; return; }
+    sel.dataset.prev = val;
+    var c = WORK_STATUS_COLORS[val] || ['#f1f5f9', '#475569'];
+    sel.style.backgroundColor = c[0]; sel.style.borderColor = c[0]; sel.style.color = c[1];
+  }).catch(function() {
+    sel.disabled = false; sel.value = prev;
+    alert('Network error. Please try again.');
+  });
+}
+
 // ?? Project filter quick-range ???????????????????????????????????????????????
 function localDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;

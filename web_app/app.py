@@ -522,6 +522,30 @@ def first_page(role: str, custom_pages=None, uid: str = "") -> str:
 # ── Flask app ─────────────────────────────────────────────────────────────────
 app = Flask(__name__)
 
+# Project Status = where the WORK stands, kept apart from the payment status
+# ("status", e.g. "Fully Invoiced_Not paid"), which invoices update on their own.
+PROJECT_WORK_STATUSES = ["Not Started", "In Progress", "On Hold", "Completed", "Cancelled"]
+
+
+def _project_work_status(p) -> str:
+    """The project's work status; projects saved before it existed get one from
+    their old status."""
+    if not isinstance(p, dict):
+        return "Not Started"
+    ws = p.get("work_status")
+    if ws in PROJECT_WORK_STATUSES:
+        return ws
+    st = p.get("status") or "Not Started"
+    if st in ("Not Started", "On Hold", "Cancelled"):
+        return st
+    if st == "Fully Invoiced_Fully paid":
+        return "Completed"
+    return "In Progress"
+
+
+app.jinja_env.globals["project_work_status"] = _project_work_status
+app.jinja_env.globals["PROJECT_WORK_STATUSES"] = PROJECT_WORK_STATUSES
+
 # Render (and most hosts) put a proxy in front of the app, so without this every
 # visitor shares the proxy's IP — one person's failed logins would lock out
 # everyone. Trust exactly one proxy hop for the client IP and scheme.
@@ -4299,10 +4323,12 @@ def projects():
     date_to       = request.args.get("to", "")
     client_filter = request.args.get("client", "")
     plant_filter  = request.args.get("plant", "").strip().upper()
+    work_filter   = request.args.get("work", "")
 
     # Annotate change orders and normalise plant
     all_plants_set = set()
     for i in items:
+        i["_work_status"] = _project_work_status(i)
         cos = i.get("change_orders") or []
         i["_has_co"] = isinstance(cos, list) and len(cos) > 0
         pl = _project_plant_display(i)
@@ -4315,6 +4341,8 @@ def projects():
         items = [i for i in items if search in str(i).lower()]
     if status_filter:
         items = [i for i in items if i.get("status", "") == status_filter]
+    if work_filter:
+        items = [i for i in items if i.get("_work_status") == work_filter]
     if overdue_filter:
         items = [i for i in items if i.get("_has_overdue")]
     if client_filter:
@@ -4331,6 +4359,7 @@ def projects():
         st = i.get("status") or "Not Started"
         status_counts[st] = status_counts.get(st, 0) + 1
     overdue_count = sum(1 for i in items if i.get("_has_overdue"))
+    work_counts = {w: sum(1 for i in items if i.get("_work_status") == w) for w in PROJECT_WORK_STATUSES}
 
     statuses = ["Not Started", "In Progress",
                 "Sent out_Invoiced", "Sent out_Not Invoiced",
@@ -4386,6 +4415,7 @@ def projects():
                            all_plants=all_plants,
                            clients=clients, next_project_num=next_project_num,
                            active_tab=active_tab, status_counts=status_counts,
+                           work_filter=work_filter, work_counts=work_counts,
                            deleted_projects=deleted_projects,
                            p_total_count=p_total_count, p_cancelled_count=p_cancelled_count,
                            p_total_cv=p_total_cv,
@@ -6431,6 +6461,34 @@ def project_status(project_id):
     flash(f"Status updated to {new_status}.", "success")
     url = url_for("project_detail", project_id=project_id) + f"?page={page}"
     return redirect(url)
+
+@app.route("/projects/<project_id>/work-status", methods=["POST"])
+@role_required("projects")
+def project_work_status(project_id):
+    """Set the Project Status (In Progress / On Hold / Completed ...)."""
+    new_ws = request.form.get("work_status", "")
+    wants_json = request.is_json or request.headers.get("X-Requested-With") == "fetch"
+    if new_ws not in PROJECT_WORK_STATUSES:
+        if wants_json:
+            return jsonify({"success": False, "error": "Invalid project status."}), 400
+        flash("Invalid project status.", "danger")
+        return redirect(url_for("project_detail", project_id=project_id))
+    if not fb_get(f"/projects/{project_id}"):
+        if wants_json:
+            return jsonify({"success": False, "error": "Project not found."}), 404
+        flash("Project not found.", "danger")
+        return redirect(url_for("projects"))
+    now = datetime.now(timezone.utc).isoformat()
+    fb_update(f"/projects/{project_id}", {
+        "work_status": new_ws,
+        "work_status_updated_at": now,
+        "work_status_updated_by": session.get("user_name") or session.get("user_email", ""),
+        "updated_at": now,
+    })
+    if wants_json:
+        return jsonify({"success": True, "work_status": new_ws})
+    flash(f"Project status updated to {new_ws}.", "success")
+    return redirect(url_for("project_detail", project_id=project_id))
 
 @app.route("/projects/<project_id>/commission", methods=["POST"])
 @role_required("projects")
@@ -29591,6 +29649,8 @@ def _parse_project_form(form) -> dict:
         "notes":           form.get("notes", ""),
         # ── dates ────────────────────────────────────────────────────────────
         "status":          form.get("status", "Not Started"),
+        "work_status":     (form.get("work_status") if form.get("work_status") in PROJECT_WORK_STATUSES
+                            else _project_work_status({"status": form.get("status", "Not Started")})),
         "start_date":      form.get("start_date", ""),
         "end_date":        form.get("end_date", ""),
         # ── financials ───────────────────────────────────────────────────────

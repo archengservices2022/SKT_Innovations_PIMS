@@ -14,7 +14,11 @@
             onclick="copyNumber('{{ project.get('project_number','') }}', this)">
       <i class="bi bi-copy"></i>
     </button>
-    <span class="badge status-{{ project.get('status','Not Started')|lower|replace(' ','-') }}">
+    {% set _wsc = {'Not Started':('#f1f5f9','#475569'),'In Progress':('#dbeafe','#1d4ed8'),'On Hold':('#fef3c7','#b45309'),'Completed':('#dcfce7','#15803d'),'Cancelled':('#fee2e2','#b91c1c')} %}
+    {% set _ws = project_work_status(project) %}
+    {% set _wbg, _wfg = _wsc.get(_ws, ('#f1f5f9','#475569')) %}
+    <span class="badge" style="background:{{ _wbg }};color:{{ _wfg }};font-weight:700;" title="Project Status">{{ _ws }}</span>
+    <span class="badge status-{{ project.get('status','Not Started')|lower|replace(' ','-') }}" title="Payment Status">
       {{ project.get('status','Not Started') }}
     </span>
   </div>
@@ -571,7 +575,21 @@
         </div>
         {% endif %}
         <div class="card-panel mb-3">
-          <h6 class="section-heading">Update Status</h6>
+          <h6 class="section-heading">Project Status</h6>
+          <form method="POST" action="{{ url_for('project_work_status', project_id=project.firebase_id) }}">
+            <select name="work_status" class="form-select form-select-sm mb-2">
+              {% for w in PROJECT_WORK_STATUSES %}
+              <option value="{{ w }}" {{ 'selected' if project_work_status(project) == w }}>{{ w }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-teal w-100">Update Project Status</button>
+          </form>
+          {% if project.get('work_status_updated_at') %}
+          <div class="text-muted mt-1" style="font-size:12px;">Last changed {{ project.work_status_updated_at[:10] | format_date }}{% if project.get('work_status_updated_by') %} by {{ project.work_status_updated_by }}{% endif %}</div>
+          {% endif %}
+        </div>
+        <div class="card-panel mb-3">
+          <h6 class="section-heading">Update Payment Status</h6>
           <form id="statusForm" method="POST" action="{{ url_for('project_status', project_id=project.firebase_id) }}">
             <input type="hidden" name="page" id="statusPageInput" value="1">
             <select id="statusSelect" name="status" class="form-select form-select-sm mb-2">

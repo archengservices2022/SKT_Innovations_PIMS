@@ -244,7 +244,16 @@
                    oninput="onEndDateChange()">
           </div>
           <div class="col-md-4">
-            <label class="form-label">Status</label>
+            <label class="form-label">Project Status</label>
+            <select name="work_status" class="form-select">
+              {% set _cur_ws = project_work_status(project) if project else 'Not Started' %}
+              {% for w in PROJECT_WORK_STATUSES %}
+              <option value="{{ w }}" {{ 'selected' if _cur_ws == w }}>{{ w }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Payment Status</label>
             <select name="status" class="form-select">
               {% set _status_opts = ['Not Started','In Progress','Sent out_Not Invoiced','Sent out_Invoiced','Partially Invoiced_Not paid','Partially Invoiced_paid','Fully Invoiced_Not paid','Fully Invoiced_Partially paid','Fully Invoiced_Fully paid','On Hold','Scope Disagreement','Project Completion Issue','Cancelled'] %}
               {% set _cur_status = project.get('status','') if project else '' %}
