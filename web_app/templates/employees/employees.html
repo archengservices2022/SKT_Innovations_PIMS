@@ -137,6 +137,14 @@
       {% endif %}
     </a>
   </li>
+  {% if my_tasks %}
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="tab" href="#tab-my-tasks">
+      <i class="bi bi-list-check me-1"></i>My Tasks
+      {% if my_tasks_open %}<span class="badge bg-primary ms-1">{{ my_tasks_open }}</span>{% endif %}
+    </a>
+  </li>
+  {% endif %}
   <li class="nav-item">
     <a class="nav-link" data-bs-toggle="tab" href="#tab-profile">
       <i class="bi bi-person-circle me-1"></i>My Profile
@@ -834,6 +842,45 @@
 <!-- ??????????????????????????????????????????????????????????????????????????
      MY PROFILE
 ?????????????????????????????????????????????????????????????????????????? -->
+{% if my_tasks %}
+<div class="tab-pane fade" id="tab-my-tasks">
+  <div class="card-panel">
+    <h6 class="section-heading"><i class="bi bi-list-check me-1"></i>My Project Tasks</h6>
+    <p class="text-muted small mb-2">Tasks assigned to you on projects. Tick one when it is done.</p>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th style="width:36px;"></th><th>Task</th><th>Project</th><th>Due</th></tr></thead>
+        <tbody>
+        {% for t in my_tasks %}
+          {% set _late = not t.get('done') and t.get('due_date') and t.due_date < today_iso %}
+          <tr>
+            <td><input type="checkbox" class="form-check-input" {{ 'checked' if t.get('done') }} onchange="myTaskToggle('{{ t.project_id }}', '{{ t.id }}', this)"></td>
+            <td style="{{ 'text-decoration:line-through;color:#94a3b8;' if t.get('done') }}">{{ t.get('title') }}</td>
+            <td><span class="fw-semibold">{{ t.get('project_number') }}</span> <span class="text-muted small">{{ t.get('project_name') }}</span></td>
+            <td class="{{ 'text-danger fw-semibold' if _late }}">{% if t.get('due_date') %}{{ t.due_date | format_date }}{% if _late %} <i class="bi bi-exclamation-triangle-fill" title="Overdue"></i>{% endif %}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+  function myTaskToggle(pid, tid, cb) {
+    cb.disabled = true;
+    fetch('/api/projects/' + encodeURIComponent(pid) + '/tasks/' + encodeURIComponent(tid) + '/toggle', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({done: cb.checked})
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      cb.disabled = false;
+      if (!d.success) { cb.checked = !cb.checked; alert(d.error || 'Could not update.'); return; }
+      var cell = cb.closest('tr').children[1];
+      cell.style.textDecoration = cb.checked ? 'line-through' : '';
+      cell.style.color = cb.checked ? '#94a3b8' : '';
+    }).catch(function() { cb.disabled = false; cb.checked = !cb.checked; alert('Network error. Please try again.'); });
+  }
+  </script>
+</div>
+{% endif %}
+
 <div class="tab-pane fade" id="tab-profile">
   <div class="row g-3">
     <div class="col-lg-4">

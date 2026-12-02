@@ -4324,11 +4324,15 @@ def projects():
     client_filter = request.args.get("client", "")
     plant_filter  = request.args.get("plant", "").strip().upper()
     work_filter   = request.args.get("work", "")
+    _all_tasks    = fb_get("/project_tasks") or {}
+    if not isinstance(_all_tasks, dict):
+        _all_tasks = {}
 
     # Annotate change orders and normalise plant
     all_plants_set = set()
     for i in items:
         i["_work_status"] = _project_work_status(i)
+        i["_progress"] = _task_progress(_project_task_list(i.get("firebase_id"), _all_tasks.get(i.get("firebase_id")) or {}))
         cos = i.get("change_orders") or []
         i["_has_co"] = isinstance(cos, list) and len(cos) > 0
         pl = _project_plant_display(i)
@@ -5377,6 +5381,7 @@ def project_detail(project_id):
             _co_comm_rows.append(dict(_rec, firebase_id=_rid))
     _co_comm_rows.sort(key=lambda r: r.get("co_number", ""))
     return render_template("projects/project_detail.html", project=data,
+                           **_project_tasks_ctx(project_id, data),
                            sales_people=[p.get("name", "") for p in _load_sales_people() if p.get("name", "")],
                            co_commissions=_co_comm_rows,
                            commission_base=_commissionable_contract_value(data)[0],
@@ -6489,6 +6494,165 @@ def project_work_status(project_id):
         return jsonify({"success": True, "work_status": new_ws})
     flash(f"Project status updated to {new_ws}.", "success")
     return redirect(url_for("project_detail", project_id=project_id))
+
+# ── Project management: team, tasks, progress ────────────────────────────────
+# Tasks live in /project_tasks/{project_id}/{task_id} (not inside the project record,
+# which is copied into many pages); the team is a short list on the project.
+
+def _project_task_list(project_id, raw=None) -> list:
+    if raw is None:
+        raw = fb_get(f"/project_tasks/{project_id}") or {}
+    tasks = [dict(v, id=k) for k, v in (raw.items() if isinstance(raw, dict) else []) if isinstance(v, dict)]
+    tasks.sort(key=lambda t: (bool(t.get("done")), t.get("due_date") or "9999-99-99", t.get("created_at", "")))
+    return tasks
+
+
+def _task_progress(tasks) -> dict:
+    today = datetime.now().strftime("%Y-%m-%d")
+    total = len(tasks)
+    done = sum(1 for t in tasks if t.get("done"))
+    overdue = sum(1 for t in tasks if not t.get("done") and t.get("due_date") and t["due_date"] < today)
+    return {"total": total, "done": done, "overdue": overdue,
+            "pct": int(round(done * 100.0 / total)) if total else 0, "today": today}
+
+
+def _active_user_choices() -> list:
+    out = []
+    for u in _load_all_users():
+        if u.get("active", True) is False or not u.get("firebase_uid"):
+            continue
+        out.append({"uid": u["firebase_uid"], "name": u.get("username") or u.get("email", ""),
+                    "email": u.get("email", "")})
+    return out
+
+
+def _project_team(project) -> list:
+    team = project.get("team") if isinstance(project, dict) else None
+    if isinstance(team, dict):
+        team = list(team.values())
+    return [m for m in (team or []) if isinstance(m, dict) and m.get("uid")]
+
+
+def _project_tasks_ctx(project_id, project) -> dict:
+    tasks = _project_task_list(project_id)
+    users = _active_user_choices()
+    team = _project_team(project)
+    team_uids = {m["uid"] for m in team}
+    return {"project_tasks": tasks, "task_progress": _task_progress(tasks),
+            "project_team": team, "team_uids": team_uids,
+            "assignee_choices": [u for u in users if u["uid"] in team_uids] or users,
+            "team_user_choices": users}
+
+
+def _add_to_team(project_id, uid, name):
+    proj = fb_get(f"/projects/{project_id}") or {}
+    team = _project_team(proj)
+    if uid and uid not in {m["uid"] for m in team}:
+        team.append({"uid": uid, "name": name})
+        fb_update(f"/projects/{project_id}", {"team": team})
+
+
+def _user_name_for(uid) -> str:
+    for u in _active_user_choices():
+        if u["uid"] == uid:
+            return u["name"]
+    return ""
+
+
+@app.route("/projects/<project_id>/team", methods=["POST"])
+@role_required("projects")
+def project_team_update(project_id):
+    if not fb_get(f"/projects/{project_id}"):
+        abort(404)
+    names = {u["uid"]: u["name"] for u in _active_user_choices()}
+    team = [{"uid": uid, "name": names[uid]} for uid in request.form.getlist("team_uids") if uid in names]
+    fb_update(f"/projects/{project_id}", {"team": team, "updated_at": datetime.now(timezone.utc).isoformat()})
+    flash("Project team saved.", "success")
+    return redirect(url_for("project_detail", project_id=project_id, tab="tasks"))
+
+
+@app.route("/api/projects/<project_id>/tasks", methods=["POST"])
+@role_required("projects")
+def api_project_task_add(project_id):
+    if "/" in project_id or not fb_get(f"/projects/{project_id}"):
+        return jsonify({"success": False, "error": "Project not found."}), 404
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        return jsonify({"success": False, "error": "Enter what needs to be done."}), 400
+    uid = (data.get("assignee_uid") or "").strip()
+    name = _user_name_for(uid) if uid else ""
+    if uid and not name:
+        return jsonify({"success": False, "error": "That person was not found."}), 400
+    import uuid as _uuid
+    tid = _uuid.uuid4().hex[:16]
+    fb_update(f"/project_tasks/{project_id}/{tid}", {
+        "title": title[:300],
+        "assignee_uid": uid, "assignee_name": name,
+        "due_date": (data.get("due_date") or "").strip()[:10],
+        "done": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_by": session.get("user_name") or session.get("user_email", ""),
+    })
+    if uid:
+        _add_to_team(project_id, uid, name)
+    return jsonify({"success": True, "id": tid})
+
+
+@app.route("/api/projects/<project_id>/tasks/<task_id>/update", methods=["POST"])
+@role_required("projects")
+def api_project_task_update(project_id, task_id):
+    if "/" in project_id or "/" in task_id or not fb_get(f"/project_tasks/{project_id}/{task_id}"):
+        return jsonify({"success": False, "error": "Task not found."}), 404
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        return jsonify({"success": False, "error": "Enter what needs to be done."}), 400
+    uid = (data.get("assignee_uid") or "").strip()
+    name = _user_name_for(uid) if uid else ""
+    if uid and not name:
+        return jsonify({"success": False, "error": "That person was not found."}), 400
+    fb_update(f"/project_tasks/{project_id}/{task_id}", {
+        "title": title[:300], "assignee_uid": uid, "assignee_name": name,
+        "due_date": (data.get("due_date") or "").strip()[:10],
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    })
+    if uid:
+        _add_to_team(project_id, uid, name)
+    return jsonify({"success": True})
+
+
+@app.route("/api/projects/<project_id>/tasks/<task_id>/delete", methods=["POST"])
+@role_required("projects")
+def api_project_task_delete(project_id, task_id):
+    if "/" in project_id or "/" in task_id or not fb_get(f"/project_tasks/{project_id}/{task_id}"):
+        return jsonify({"success": False, "error": "Task not found."}), 404
+    fb_delete(f"/project_tasks/{project_id}/{task_id}")
+    return jsonify({"success": True})
+
+
+@app.route("/api/projects/<project_id>/tasks/<task_id>/toggle", methods=["POST"])
+@login_required
+def api_project_task_toggle(project_id, task_id):
+    """Tick a task done (or not done). Project managers can tick any task; anyone
+    else only the tasks assigned to them (from My Tasks on the Employees page)."""
+    if "/" in project_id or "/" in task_id:
+        return jsonify({"success": False, "error": "Task not found."}), 404
+    task = fb_get(f"/project_tasks/{project_id}/{task_id}")
+    if not isinstance(task, dict):
+        return jsonify({"success": False, "error": "Task not found."}), 404
+    manager = can_access(session.get("user_role", ""), "projects", session.get("custom_pages") or None)
+    if not manager and task.get("assignee_uid") != session.get("user_uid"):
+        return jsonify({"success": False, "error": "This task is not assigned to you."}), 403
+    data = request.get_json(silent=True) or {}
+    done = bool(data.get("done"))
+    fb_update(f"/project_tasks/{project_id}/{task_id}", {
+        "done": done,
+        "done_at": datetime.now(timezone.utc).isoformat() if done else None,
+        "done_by": (session.get("user_name") or session.get("user_email", "")) if done else None,
+    })
+    return jsonify({"success": True, "done": done})
+
 
 @app.route("/projects/<project_id>/commission", methods=["POST"])
 @role_required("projects")
@@ -23227,6 +23391,26 @@ def employees():
 
     # "My Submissions" always shows only current user's submitted expenses
     context["my_expenses"] = [e for e in all_emp_expenses if e.get("submitted_by_uid") == uid]
+
+    # My Tasks: project tasks assigned to me (engineers can't open Projects, so they tick them here)
+    _my_tasks = []
+    _pt_all = fb_get("/project_tasks") or {}
+    if isinstance(_pt_all, dict):
+        _proj_all = fb_get("/projects") or {}
+        for _pid, _tdict in _pt_all.items():
+            for _t in _project_task_list(_pid, _tdict):
+                if _t.get("assignee_uid") == uid:
+                    _p = _proj_all.get(_pid) if isinstance(_proj_all, dict) else None
+                    if not isinstance(_p, dict):
+                        continue  # project deleted
+                    _t["project_id"] = _pid
+                    _t["project_number"] = _p.get("project_number", "")
+                    _t["project_name"] = _p.get("project_name", "")
+                    _my_tasks.append(_t)
+    _my_tasks.sort(key=lambda t: (bool(t.get("done")), t.get("due_date") or "9999-99-99"))
+    context["my_tasks"] = _my_tasks
+    context["my_tasks_open"] = sum(1 for t in _my_tasks if not t.get("done"))
+    context["today_iso"] = datetime.now().strftime("%Y-%m-%d")
 
     if is_admin:
         # Admins see all pending expenses for approval
