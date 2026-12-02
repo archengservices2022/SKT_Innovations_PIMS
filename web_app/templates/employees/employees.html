@@ -845,18 +845,18 @@
 {% if my_tasks %}
 <div class="tab-pane fade" id="tab-my-tasks">
   <div class="card-panel">
-    <h6 class="section-heading"><i class="bi bi-list-check me-1"></i>My Project Tasks</h6>
-    <p class="text-muted small mb-2">Tasks assigned to you on projects. Tick one when it is done.</p>
+    <h6 class="section-heading"><i class="bi bi-list-check me-1"></i>My Tasks</h6>
+    <p class="text-muted small mb-2">Tasks assigned to you in the <a href="{{ url_for('planner') }}">Planner</a>. Tick one when it is done.</p>
     <div class="table-responsive">
       <table class="table table-sm align-middle mb-0">
-        <thead><tr><th style="width:36px;"></th><th>Task</th><th>Project</th><th>Due</th></tr></thead>
+        <thead><tr><th style="width:36px;"></th><th>Task</th><th>Plan</th><th>Due</th></tr></thead>
         <tbody>
         {% for t in my_tasks %}
           {% set _late = not t.get('done') and t.get('due_date') and t.due_date < today_iso %}
           <tr>
-            <td><input type="checkbox" class="form-check-input" {{ 'checked' if t.get('done') }} onchange="myTaskToggle('{{ t.project_id }}', '{{ t.id }}', this)"></td>
+            <td><input type="checkbox" class="form-check-input" {{ 'checked' if t.get('done') }} onchange="myTaskToggle('{{ t.plan_id }}', '{{ t.id }}', this)"></td>
             <td style="{{ 'text-decoration:line-through;color:#94a3b8;' if t.get('done') }}">{{ t.get('title') }}</td>
-            <td><span class="fw-semibold">{{ t.get('project_number') }}</span> <span class="text-muted small">{{ t.get('project_name') }}</span></td>
+            <td><a href="{{ url_for('planner', plan=t.plan_id) }}" class="text-decoration-none">{{ t.get('plan_name') }}</a></td>
             <td class="{{ 'text-danger fw-semibold' if _late }}">{% if t.get('due_date') %}{{ t.due_date | format_date }}{% if _late %} <i class="bi bi-exclamation-triangle-fill" title="Overdue"></i>{% endif %}{% else %}—{% endif %}</td>
           </tr>
         {% endfor %}
@@ -867,7 +867,7 @@
   <script>
   function myTaskToggle(pid, tid, cb) {
     cb.disabled = true;
-    fetch('/api/projects/' + encodeURIComponent(pid) + '/tasks/' + encodeURIComponent(tid) + '/toggle', {
+    fetch('/api/planner/' + encodeURIComponent(pid) + '/tasks/' + encodeURIComponent(tid) + '/toggle', {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({done: cb.checked})
     }).then(function(r) { return r.json(); }).then(function(d) {
       cb.disabled = false;

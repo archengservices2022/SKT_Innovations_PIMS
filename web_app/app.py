@@ -4332,15 +4332,11 @@ def projects():
     client_filter = request.args.get("client", "")
     plant_filter  = request.args.get("plant", "").strip().upper()
     work_filter   = request.args.get("work", "")
-    _all_tasks    = fb_get("/project_tasks") or {}
-    if not isinstance(_all_tasks, dict):
-        _all_tasks = {}
 
     # Annotate change orders and normalise plant
     all_plants_set = set()
     for i in items:
         i["_work_status"] = _project_work_status(i)
-        i["_progress"] = _task_progress(_project_task_list(i.get("firebase_id"), _all_tasks.get(i.get("firebase_id")) or {}))
         cos = i.get("change_orders") or []
         i["_has_co"] = isinstance(cos, list) and len(cos) > 0
         pl = _project_plant_display(i)
@@ -5389,7 +5385,6 @@ def project_detail(project_id):
             _co_comm_rows.append(dict(_rec, firebase_id=_rid))
     _co_comm_rows.sort(key=lambda r: r.get("co_number", ""))
     return render_template("projects/project_detail.html", project=data,
-                           **_project_tasks_ctx(project_id, data),
                            sales_people=[p.get("name", "") for p in _load_sales_people() if p.get("name", "")],
                            co_commissions=_co_comm_rows,
                            commission_base=_commissionable_contract_value(data)[0],
@@ -6503,10 +6498,12 @@ def project_work_status(project_id):
     flash(f"Project status updated to {new_ws}.", "success")
     return redirect(url_for("project_detail", project_id=project_id))
 
-# ── Planner: project boards with buckets, tasks, team and progress ───────────
-# Tasks live in /project_tasks/{project_id}/{task_id} (not inside the project record,
-# which is copied into many pages). The team and bucket names are short lists on the
-# project. Every logged-in user can use the Planner (it shows no money).
+# ── Planner: stand-alone plans with buckets, tasks, team and progress ────────
+# Plans are not tied to projects (that link comes later).
+#   /planner_plans/{plan_id}            name, team, buckets, created_by, created_at
+#   /planner_tasks/{plan_id}/{task_id}  title, bucket, progress, priority, assignee,
+#                                       start/due dates, notes, checklist
+# Every logged-in user can use the Planner.
 
 TASK_PROGRESS = ["Not started", "In progress", "Completed"]
 TASK_PRIORITIES = ["Urgent", "Important", "Medium", "Low"]
@@ -6529,9 +6526,9 @@ def _norm_task(t: dict) -> dict:
     return t
 
 
-def _project_task_list(project_id, raw=None) -> list:
+def _plan_task_list(plan_id, raw=None) -> list:
     if raw is None:
-        raw = fb_get(f"/project_tasks/{project_id}") or {}
+        raw = fb_get(f"/planner_tasks/{plan_id}") or {}
     tasks = [_norm_task(dict(v, id=k)) for k, v in (raw.items() if isinstance(raw, dict) else []) if isinstance(v, dict)]
     tasks.sort(key=lambda t: (bool(t.get("done")), t.get("due_date") or "9999-99-99", t.get("created_at", "")))
     return tasks
@@ -6556,55 +6553,92 @@ def _active_user_choices() -> list:
     return out
 
 
-def _project_team(project) -> list:
-    team = project.get("team") if isinstance(project, dict) else None
-    if isinstance(team, dict):
-        team = list(team.values())
-    return [m for m in (team or []) if isinstance(m, dict) and m.get("uid")]
+def _user_name_for(uid) -> str:
+    for u in _active_user_choices():
+        if u["uid"] == uid:
+            return u["name"]
+    return ""
 
 
-def _project_buckets(project, tasks=None) -> list:
-    raw = project.get("task_buckets") if isinstance(project, dict) else None
-    if isinstance(raw, dict):
-        raw = [raw[k] for k in sorted(raw.keys(), key=lambda x: int(x) if str(x).isdigit() else 0)]
-    buckets = [str(b) for b in (raw or []) if str(b).strip()] or list(DEFAULT_BUCKETS)
+def _list_field(rec, key) -> list:
+    v = rec.get(key) if isinstance(rec, dict) else None
+    if isinstance(v, dict):
+        v = [v[k] for k in sorted(v.keys(), key=lambda x: int(x) if str(x).isdigit() else 0)]
+    return list(v or [])
+
+
+def _plan_team(plan) -> list:
+    return [m for m in _list_field(plan, "team") if isinstance(m, dict) and m.get("uid")]
+
+
+def _plan_buckets(plan, tasks=None) -> list:
+    buckets = [str(b) for b in _list_field(plan, "buckets") if str(b).strip()] or list(DEFAULT_BUCKETS)
     for t in tasks or []:
         if t.get("bucket") and t["bucket"] not in buckets:
             buckets.append(t["bucket"])
     return buckets
 
 
-def _project_tasks_ctx(project_id, project) -> dict:
-    tasks = _project_task_list(project_id)
+def _planner_ctx(plan_id, plan) -> dict:
+    tasks = _plan_task_list(plan_id)
     users = _active_user_choices()
-    team = _project_team(project)
-    team_uids = {m["uid"] for m in team}
-    buckets = _project_buckets(project, tasks)
+    team = _plan_team(plan)
+    buckets = _plan_buckets(plan, tasks)
     for t in tasks:
         if not t.get("bucket"):
             t["bucket"] = buckets[0]
     prog = _task_progress(tasks)
-    return {"project_tasks": tasks, "task_progress": prog,
-            "project_team": team, "team_uids": team_uids,
+    return {"task_progress": prog, "plan_team": team, "team_uids": {m["uid"] for m in team},
             "team_user_choices": users,
             "planner_data": {"tasks": tasks, "buckets": buckets, "users": users,
                              "team": [m["uid"] for m in team], "today": prog["today"],
                              "progress": TASK_PROGRESS, "priorities": TASK_PRIORITIES}}
 
 
-def _add_to_team(project_id, uid, name):
-    proj = fb_get(f"/projects/{project_id}") or {}
-    team = _project_team(proj)
+def _add_to_team(plan_id, uid, name):
+    plan = fb_get(f"/planner_plans/{plan_id}") or {}
+    team = _plan_team(plan)
     if uid and uid not in {m["uid"] for m in team}:
         team.append({"uid": uid, "name": name})
-        fb_update(f"/projects/{project_id}", {"team": team})
+        fb_update(f"/planner_plans/{plan_id}", {"team": team})
 
 
-def _user_name_for(uid) -> str:
-    for u in _active_user_choices():
-        if u["uid"] == uid:
-            return u["name"]
-    return ""
+def _safe_key(*keys) -> bool:
+    return all(k and not any(c in k for c in "/.#$[]") for k in keys)
+
+
+def _new_id() -> str:
+    import uuid as _uuid
+    return _uuid.uuid4().hex[:16]
+
+
+def _migrate_project_tasks_to_plans():
+    """One time: tasks added on projects before the Planner stood on its own become
+    plans named after their project, so nothing is lost."""
+    try:
+        if fb_get("/planner_meta/project_tasks_migrated"):
+            return
+        old = fb_get("/project_tasks") or {}
+        projects = fb_get("/projects") or {}
+        for pid, tdict in (old.items() if isinstance(old, dict) else []):
+            if not isinstance(tdict, dict) or not tdict:
+                continue
+            p = projects.get(pid) if isinstance(projects, dict) else None
+            p = p if isinstance(p, dict) else {}
+            name = " — ".join(x for x in (p.get("project_number", ""), p.get("project_name", "")) if x) or "Project plan"
+            plan_id = _new_id()
+            fb_update(f"/planner_plans/{plan_id}", {
+                "name": name[:120], "team": _plan_team(p),
+                "buckets": [str(b) for b in _list_field(p, "task_buckets") if str(b).strip()] or list(DEFAULT_BUCKETS),
+                "created_at": datetime.now(timezone.utc).isoformat(), "created_by": "Moved from project",
+                "from_project_id": pid,
+            })
+            for tid, t in tdict.items():
+                if isinstance(t, dict):
+                    fb_update(f"/planner_tasks/{plan_id}/{tid}", t)
+        fb_update("/planner_meta", {"project_tasks_migrated": datetime.now(timezone.utc).isoformat()})
+    except Exception as e:
+        log.warning("Planner migration skipped: %s", e)
 
 
 def _task_fields_from(data: dict, partial: bool):
@@ -6648,69 +6682,110 @@ def _task_fields_from(data: dict, partial: bool):
     return out, None
 
 
-def _safe_key(*keys) -> bool:
-    return all(k and "/" not in k and "." not in k and "#" not in k and "$" not in k
-               and "[" not in k and "]" not in k for k in keys)
+def _plan_or_404(plan_id):
+    if not _safe_key(plan_id):
+        return None
+    plan = fb_get(f"/planner_plans/{plan_id}")
+    return plan if isinstance(plan, dict) else None
 
 
 @app.route("/planner")
 @role_required("planner")
 def planner():
-    raw = fb_get("/projects") or {}
-    all_tasks = fb_get("/project_tasks") or {}
+    _migrate_project_tasks_to_plans()
+    raw = fb_get("/planner_plans") or {}
+    all_tasks = fb_get("/planner_tasks") or {}
     if not isinstance(all_tasks, dict):
         all_tasks = {}
     plans = []
     for pid, p in (raw.items() if isinstance(raw, dict) else []):
-        if not isinstance(p, dict):
-            continue
-        prog = _task_progress(_project_task_list(pid, all_tasks.get(pid) or {}))
-        plans.append({"id": pid, "number": p.get("project_number", ""), "name": p.get("project_name", ""),
-                      "client": p.get("company_name") or p.get("client_name", ""),
-                      "work_status": _project_work_status(p), "progress": prog})
-    plans.sort(key=lambda x: (x["progress"]["total"] == 0, str(x["number"])), reverse=False)
-    # projects with tasks first, then newest project numbers first
-    with_tasks = sorted([x for x in plans if x["progress"]["total"]], key=lambda x: str(x["number"]), reverse=True)
-    without = sorted([x for x in plans if not x["progress"]["total"]], key=lambda x: str(x["number"]), reverse=True)
-    plans = with_tasks + without
-    sel = request.args.get("project", "")
-    if sel not in (raw if isinstance(raw, dict) else {}):
+        if isinstance(p, dict):
+            plans.append({"id": pid, "name": p.get("name", "") or "Untitled plan",
+                          "created_at": p.get("created_at", ""),
+                          "progress": _task_progress(_plan_task_list(pid, all_tasks.get(pid) or {}))})
+    plans.sort(key=lambda x: x["created_at"], reverse=True)
+    sel = request.args.get("plan", "")
+    if not any(p["id"] == sel for p in plans):
         sel = plans[0]["id"] if plans else ""
-    ctx = {}
-    project = None
+    plan, ctx = None, {}
     if sel:
-        project = dict(raw[sel], firebase_id=sel)
-        ctx = _project_tasks_ctx(sel, project)
-    return render_template("planner/planner.html", plans=plans, selected_id=sel, project=project, **ctx)
+        plan = dict(raw[sel], id=sel)
+        ctx = _planner_ctx(sel, plan)
+    return render_template("planner/planner.html", plans=plans, selected_id=sel, plan=plan, **ctx)
 
 
-@app.route("/projects/<project_id>/team", methods=["POST"])
+@app.route("/api/planner/plans", methods=["POST"])
 @role_required("planner")
-def project_team_update(project_id):
-    if not _safe_key(project_id) or not fb_get(f"/projects/{project_id}"):
+def api_planner_plan_create():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()[:120]
+    if not name:
+        return jsonify({"success": False, "error": "Enter a plan name."}), 400
+    plan_id = _new_id()
+    me_uid, me_name = session.get("user_uid", ""), session.get("user_name") or session.get("user_email", "")
+    fb_update(f"/planner_plans/{plan_id}", {
+        "name": name, "buckets": list(DEFAULT_BUCKETS),
+        "team": [{"uid": me_uid, "name": me_name}] if me_uid else [],
+        "created_at": datetime.now(timezone.utc).isoformat(), "created_by": me_name, "created_by_uid": me_uid,
+    })
+    return jsonify({"success": True, "id": plan_id})
+
+
+@app.route("/api/planner/plans/<plan_id>/rename", methods=["POST"])
+@role_required("planner")
+def api_planner_plan_rename(plan_id):
+    if not _plan_or_404(plan_id):
+        return jsonify({"success": False, "error": "Plan not found."}), 404
+    name = ((request.get_json(silent=True) or {}).get("name") or "").strip()[:120]
+    if not name:
+        return jsonify({"success": False, "error": "Enter a plan name."}), 400
+    fb_update(f"/planner_plans/{plan_id}", {"name": name})
+    return jsonify({"success": True})
+
+
+@app.route("/api/planner/plans/<plan_id>/delete", methods=["POST"])
+@role_required("planner")
+def api_planner_plan_delete(plan_id):
+    plan = _plan_or_404(plan_id)
+    if not plan:
+        return jsonify({"success": False, "error": "Plan not found."}), 404
+    is_admin = normalize_role(session.get("user_role", "")) == "admin"
+    if not is_admin and plan.get("created_by_uid") != session.get("user_uid"):
+        return jsonify({"success": False, "error": "Only the person who made this plan, or an admin, can delete it."}), 403
+    # keep a copy, then remove
+    fb_update(f"/deleted_planner_plans/{plan_id}", {
+        "plan": plan, "tasks": fb_get(f"/planner_tasks/{plan_id}") or {},
+        "deleted_at": datetime.now(timezone.utc).isoformat(),
+        "deleted_by": session.get("user_name") or session.get("user_email", ""),
+    })
+    fb_delete(f"/planner_tasks/{plan_id}")
+    fb_delete(f"/planner_plans/{plan_id}")
+    return jsonify({"success": True})
+
+
+@app.route("/planner/<plan_id>/team", methods=["POST"])
+@role_required("planner")
+def planner_team_update(plan_id):
+    if not _plan_or_404(plan_id):
         abort(404)
     names = {u["uid"]: u["name"] for u in _active_user_choices()}
     team = [{"uid": uid, "name": names[uid]} for uid in request.form.getlist("team_uids") if uid in names]
-    fb_update(f"/projects/{project_id}", {"team": team, "updated_at": datetime.now(timezone.utc).isoformat()})
+    fb_update(f"/planner_plans/{plan_id}", {"team": team})
     flash("Team saved.", "success")
-    if request.form.get("next") == "planner":
-        return redirect(url_for("planner", project=project_id))
-    return redirect(url_for("project_detail", project_id=project_id, tab="tasks"))
+    return redirect(url_for("planner", plan=plan_id))
 
 
-@app.route("/api/projects/<project_id>/buckets", methods=["POST"])
+@app.route("/api/planner/<plan_id>/buckets", methods=["POST"])
 @role_required("planner")
-def api_project_buckets(project_id):
-    if not _safe_key(project_id):
-        return jsonify({"success": False, "error": "Project not found."}), 404
-    proj = fb_get(f"/projects/{project_id}")
-    if not proj:
-        return jsonify({"success": False, "error": "Project not found."}), 404
+def api_planner_buckets(plan_id):
+    plan = _plan_or_404(plan_id)
+    if not plan:
+        return jsonify({"success": False, "error": "Plan not found."}), 404
     data = request.get_json(silent=True) or {}
     action = data.get("action")
     name = (data.get("name") or "").strip()[:60]
-    tasks = _project_task_list(project_id)
-    buckets = _project_buckets(proj, tasks)
+    tasks = _plan_task_list(plan_id)
+    buckets = _plan_buckets(plan, tasks)
     if action == "add":
         if not name:
             return jsonify({"success": False, "error": "Enter a bucket name."}), 400
@@ -6723,10 +6798,11 @@ def api_project_buckets(project_id):
             return jsonify({"success": False, "error": "Enter a new name."}), 400
         if new in buckets and new != name:
             return jsonify({"success": False, "error": "That bucket already exists."}), 400
+        first = buckets[0]
         buckets = [new if b == name else b for b in buckets]
         for t in tasks:
-            if (t.get("bucket") or buckets[0]) == name:
-                fb_update(f"/project_tasks/{project_id}/{t['id']}", {"bucket": new})
+            if (t.get("bucket") or first) == name:
+                fb_update(f"/planner_tasks/{plan_id}/{t['id']}", {"bucket": new})
     elif action == "delete":
         if name not in buckets:
             return jsonify({"success": False, "error": "Bucket not found."}), 404
@@ -6736,7 +6812,7 @@ def api_project_buckets(project_id):
         buckets = [b for b in buckets if b != name]
         for t in tasks:
             if (t.get("bucket") or first_before) == name:
-                fb_update(f"/project_tasks/{project_id}/{t['id']}", {"bucket": buckets[0]})
+                fb_update(f"/planner_tasks/{plan_id}/{t['id']}", {"bucket": buckets[0]})
     elif action == "move":
         if name not in buckets:
             return jsonify({"success": False, "error": "Bucket not found."}), 404
@@ -6746,66 +6822,62 @@ def api_project_buckets(project_id):
             buckets[i], buckets[j] = buckets[j], buckets[i]
     else:
         return jsonify({"success": False, "error": "Invalid action."}), 400
-    fb_update(f"/projects/{project_id}", {"task_buckets": buckets})
+    fb_update(f"/planner_plans/{plan_id}", {"buckets": buckets})
     return jsonify({"success": True, "buckets": buckets})
 
 
-@app.route("/api/projects/<project_id>/tasks", methods=["POST"])
+@app.route("/api/planner/<plan_id>/tasks", methods=["POST"])
 @role_required("planner")
-def api_project_task_add(project_id):
-    if not _safe_key(project_id) or not fb_get(f"/projects/{project_id}"):
-        return jsonify({"success": False, "error": "Project not found."}), 404
-    data = request.get_json(silent=True) or {}
-    fields, err = _task_fields_from(data, partial=False)
+def api_planner_task_add(plan_id):
+    if not _plan_or_404(plan_id):
+        return jsonify({"success": False, "error": "Plan not found."}), 404
+    fields, err = _task_fields_from(request.get_json(silent=True) or {}, partial=False)
     if err:
         return jsonify({"success": False, "error": err}), 400
-    import uuid as _uuid
-    tid = _uuid.uuid4().hex[:16]
+    tid = _new_id()
     rec = {"assignee_uid": "", "assignee_name": "", "due_date": "", "progress": "Not started",
            "priority": "Medium", "done": False,
            "created_at": datetime.now(timezone.utc).isoformat(),
            "created_by": session.get("user_name") or session.get("user_email", "")}
     rec.update({k: v for k, v in fields.items() if v is not None})
-    fb_update(f"/project_tasks/{project_id}/{tid}", rec)
+    fb_update(f"/planner_tasks/{plan_id}/{tid}", rec)
     if rec.get("assignee_uid"):
-        _add_to_team(project_id, rec["assignee_uid"], rec["assignee_name"])
+        _add_to_team(plan_id, rec["assignee_uid"], rec["assignee_name"])
     return jsonify({"success": True, "id": tid, "task": _norm_task(dict(rec, id=tid))})
 
 
-@app.route("/api/projects/<project_id>/tasks/<task_id>/update", methods=["POST"])
+@app.route("/api/planner/<plan_id>/tasks/<task_id>/update", methods=["POST"])
 @role_required("planner")
-def api_project_task_update(project_id, task_id):
-    if not _safe_key(project_id, task_id) or not fb_get(f"/project_tasks/{project_id}/{task_id}"):
+def api_planner_task_update(plan_id, task_id):
+    if not _safe_key(plan_id, task_id) or not fb_get(f"/planner_tasks/{plan_id}/{task_id}"):
         return jsonify({"success": False, "error": "Task not found."}), 404
-    data = request.get_json(silent=True) or {}
-    fields, err = _task_fields_from(data, partial=True)
+    fields, err = _task_fields_from(request.get_json(silent=True) or {}, partial=True)
     if err:
         return jsonify({"success": False, "error": err}), 400
     fields["updated_at"] = datetime.now(timezone.utc).isoformat()
-    fb_update(f"/project_tasks/{project_id}/{task_id}", fields)
+    fb_update(f"/planner_tasks/{plan_id}/{task_id}", fields)
     if fields.get("assignee_uid"):
-        _add_to_team(project_id, fields["assignee_uid"], fields["assignee_name"])
-    task = fb_get(f"/project_tasks/{project_id}/{task_id}") or {}
+        _add_to_team(plan_id, fields["assignee_uid"], fields["assignee_name"])
+    task = fb_get(f"/planner_tasks/{plan_id}/{task_id}") or {}
     return jsonify({"success": True, "task": _norm_task(dict(task, id=task_id))})
 
 
-@app.route("/api/projects/<project_id>/tasks/<task_id>/delete", methods=["POST"])
+@app.route("/api/planner/<plan_id>/tasks/<task_id>/delete", methods=["POST"])
 @role_required("planner")
-def api_project_task_delete(project_id, task_id):
-    if not _safe_key(project_id, task_id) or not fb_get(f"/project_tasks/{project_id}/{task_id}"):
+def api_planner_task_delete(plan_id, task_id):
+    if not _safe_key(plan_id, task_id) or not fb_get(f"/planner_tasks/{plan_id}/{task_id}"):
         return jsonify({"success": False, "error": "Task not found."}), 404
-    fb_delete(f"/project_tasks/{project_id}/{task_id}")
+    fb_delete(f"/planner_tasks/{plan_id}/{task_id}")
     return jsonify({"success": True})
 
 
-@app.route("/api/projects/<project_id>/tasks/<task_id>/toggle", methods=["POST"])
+@app.route("/api/planner/<plan_id>/tasks/<task_id>/toggle", methods=["POST"])
 @login_required
-def api_project_task_toggle(project_id, task_id):
-    """Tick a task complete (or not). Planner users can tick any task; anyone else
-    only the tasks assigned to them (from My Tasks on the Employees page)."""
-    if not _safe_key(project_id, task_id):
+def api_planner_task_toggle(plan_id, task_id):
+    """Tick a task complete (or not), e.g. from My Tasks on the Employees page."""
+    if not _safe_key(plan_id, task_id):
         return jsonify({"success": False, "error": "Task not found."}), 404
-    task = fb_get(f"/project_tasks/{project_id}/{task_id}")
+    task = fb_get(f"/planner_tasks/{plan_id}/{task_id}")
     if not isinstance(task, dict):
         return jsonify({"success": False, "error": "Task not found."}), 404
     allowed = can_access(session.get("user_role", ""), "planner", session.get("custom_pages") or None)
@@ -6813,7 +6885,7 @@ def api_project_task_toggle(project_id, task_id):
         return jsonify({"success": False, "error": "This task is not assigned to you."}), 403
     data = request.get_json(silent=True) or {}
     fields, _ = _task_fields_from({"progress": "Completed" if data.get("done") else "Not started"}, partial=True)
-    fb_update(f"/project_tasks/{project_id}/{task_id}", fields)
+    fb_update(f"/planner_tasks/{plan_id}/{task_id}", fields)
     return jsonify({"success": True, "done": fields["done"]})
 
 
@@ -23555,20 +23627,20 @@ def employees():
     # "My Submissions" always shows only current user's submitted expenses
     context["my_expenses"] = [e for e in all_emp_expenses if e.get("submitted_by_uid") == uid]
 
-    # My Tasks: project tasks assigned to me (engineers can't open Projects, so they tick them here)
+    # My Tasks: Planner tasks assigned to me, from every plan
+    _migrate_project_tasks_to_plans()
     _my_tasks = []
-    _pt_all = fb_get("/project_tasks") or {}
+    _pt_all = fb_get("/planner_tasks") or {}
     if isinstance(_pt_all, dict):
-        _proj_all = fb_get("/projects") or {}
-        for _pid, _tdict in _pt_all.items():
-            for _t in _project_task_list(_pid, _tdict):
+        _plans_all = fb_get("/planner_plans") or {}
+        for _plid, _tdict in _pt_all.items():
+            _pl = _plans_all.get(_plid) if isinstance(_plans_all, dict) else None
+            if not isinstance(_pl, dict):
+                continue  # plan deleted
+            for _t in _plan_task_list(_plid, _tdict):
                 if _t.get("assignee_uid") == uid:
-                    _p = _proj_all.get(_pid) if isinstance(_proj_all, dict) else None
-                    if not isinstance(_p, dict):
-                        continue  # project deleted
-                    _t["project_id"] = _pid
-                    _t["project_number"] = _p.get("project_number", "")
-                    _t["project_name"] = _p.get("project_name", "")
+                    _t["plan_id"] = _plid
+                    _t["plan_name"] = _pl.get("name", "")
                     _my_tasks.append(_t)
     _my_tasks.sort(key=lambda t: (bool(t.get("done")), t.get("due_date") or "9999-99-99"))
     context["my_tasks"] = _my_tasks

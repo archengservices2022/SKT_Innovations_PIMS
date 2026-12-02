@@ -4,81 +4,136 @@
 
 {% block content %}
 <style>
-.plan-list { max-height: calc(100vh - 230px); overflow-y: auto; }
+.plan-list { max-height: calc(100vh - 260px); overflow-y: auto; }
 .plan-item { display:block; padding:9px 12px; border-radius:8px; text-decoration:none; color:#0f172a; border:1px solid transparent; margin-bottom:4px; }
 .plan-item:hover { background:#f1f5f9; }
 .plan-item.active { background:#f0fdfa; border-color:#5eead4; }
-.plan-item .plan-num { font-weight:700; font-size:13.5px; }
-.plan-item .plan-name { font-size:12.5px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.plan-item .plan-name { font-weight:600; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .plan-item .progress { height:4px; margin-top:5px; }
 </style>
 
 <div class="row g-3">
   <div class="col-lg-3">
     <div class="card-panel">
-      <h6 class="section-heading mb-2"><i class="bi bi-folder2-open me-1 text-teal"></i>Plans</h6>
-      <input type="text" id="planSearch" class="form-control form-control-sm mb-2" placeholder="Search projects">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 class="section-heading mb-0"><i class="bi bi-columns-gap me-1 text-teal"></i>Plans</h6>
+        <button type="button" class="btn btn-sm btn-teal" data-bs-toggle="modal" data-bs-target="#newPlanModal">
+          <i class="bi bi-plus-lg me-1"></i>New plan
+        </button>
+      </div>
+      {% if plans|length > 6 %}
+      <input type="text" id="planSearch" class="form-control form-control-sm mb-2" placeholder="Search plans">
+      {% endif %}
       <div class="plan-list" id="planList">
         {% for p in plans %}
-        <a href="{{ url_for('planner', project=p.id) }}" class="plan-item {{ 'active' if p.id == selected_id }}"
-           data-search="{{ (p.number ~ ' ' ~ p.name ~ ' ' ~ p.client) | lower }}">
+        <a href="{{ url_for('planner', plan=p.id) }}" class="plan-item {{ 'active' if p.id == selected_id }}"
+           data-search="{{ p.name | lower }}">
           <div class="d-flex justify-content-between align-items-center gap-2">
-            <span class="plan-num">{{ p.number or '—' }}</span>
+            <span class="plan-name" title="{{ p.name }}">{{ p.name }}</span>
             {% if p.progress.total %}
-            <span class="small {{ 'text-danger fw-semibold' if p.progress.overdue else 'text-muted' }}">{{ p.progress.done }}/{{ p.progress.total }}{% if p.progress.overdue %} <i class="bi bi-exclamation-triangle-fill"></i>{% endif %}</span>
+            <span class="small text-nowrap {{ 'text-danger fw-semibold' if p.progress.overdue else 'text-muted' }}">{{ p.progress.done }}/{{ p.progress.total }}{% if p.progress.overdue %} <i class="bi bi-exclamation-triangle-fill"></i>{% endif %}</span>
             {% endif %}
           </div>
-          <div class="plan-name" title="{{ p.name }}">{{ p.name or p.client or '' }}</div>
           {% if p.progress.total %}
           <div class="progress"><div class="progress-bar" style="width:{{ p.progress.pct }}%;background:{{ '#16a34a' if p.progress.pct == 100 else '#0D9488' }};"></div></div>
           {% endif %}
         </a>
         {% else %}
-        <div class="text-muted small py-3 text-center">No projects yet.</div>
+        <div class="text-muted small py-3 text-center">No plans yet.</div>
         {% endfor %}
       </div>
     </div>
   </div>
 
   <div class="col-lg-9">
-    {% if project %}
+    {% if plan %}
     <div class="card-panel mb-3 py-2">
       <div class="d-flex align-items-center flex-wrap gap-2">
-        <h5 class="mb-0">{{ project.get('project_number', '') }} — {{ project.get('project_name', '') }}</h5>
-        {% set _wsc = {'Not Started':('#f1f5f9','#475569'),'In Progress':('#dbeafe','#1d4ed8'),'On Hold':('#fef3c7','#b45309'),'Completed':('#dcfce7','#15803d'),'Cancelled':('#fee2e2','#b91c1c')} %}
-        {% set _ws = project_work_status(project) %}
-        {% set _wbg, _wfg = _wsc.get(_ws, ('#f1f5f9','#475569')) %}
-        <span class="badge" style="background:{{ _wbg }};color:{{ _wfg }};font-weight:700;" title="Project Status">{{ _ws }}</span>
-        <span class="text-muted small">{{ project.get('company_name') or project.get('client_name', '') }}</span>
-        {% if 'projects' in allowed_pages %}
-        <a href="{{ url_for('project_detail', project_id=project.firebase_id) }}" class="btn btn-sm btn-outline-secondary ms-auto">
-          <i class="bi bi-box-arrow-up-right me-1"></i>Open project
-        </a>
+        <h5 class="mb-0" id="planTitle">{{ plan.get('name') }}</h5>
+        <button type="button" class="btn btn-xs btn-outline-secondary" onclick="renamePlan()" title="Rename plan"><i class="bi bi-pencil"></i></button>
+        {% if plan.get('created_by') %}<span class="text-muted small">Made by {{ plan.created_by }}{% if plan.get('created_at') %} on {{ plan.created_at[:10] | format_date }}{% endif %}</span>{% endif %}
+        {% if user_role == 'admin' or plan.get('created_by_uid') == session.get('user_uid') %}
+        <button type="button" class="btn btn-xs btn-outline-danger ms-auto" onclick="deletePlan()" title="Delete plan"><i class="bi bi-trash me-1"></i>Delete plan</button>
         {% endif %}
       </div>
     </div>
-    {% set planner_next = 'planner' %}
     {% include 'partials/_planner_board.html' %}
     {% else %}
-    <div class="card-panel text-center text-muted py-5">
-      <i class="bi bi-columns-gap fs-2 d-block mb-2"></i>Create a project first, then plan its tasks here.
+    <div class="card-panel text-center py-5">
+      <i class="bi bi-columns-gap fs-1 d-block mb-2 text-teal"></i>
+      <h5>Make your first plan</h5>
+      <p class="text-muted">A plan is a board for a piece of work. Add tasks, give them to people, set due dates and tick them off.</p>
+      <button type="button" class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#newPlanModal"><i class="bi bi-plus-lg me-1"></i>New plan</button>
     </div>
     {% endif %}
   </div>
 </div>
 
+<div class="modal fade" id="newPlanModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-columns-gap me-2"></i>New plan</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <label class="form-label" for="newPlanName">Plan name</label>
+        <input type="text" id="newPlanName" class="form-control" maxlength="120" placeholder="e.g. Website redesign">
+        <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small d-none" id="newPlanError"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-sm btn-teal" id="newPlanSave"><i class="bi bi-check-lg me-1"></i>Create plan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 (function() {
-  var inp = document.getElementById('planSearch');
-  if (!inp) return;
-  inp.addEventListener('input', function() {
-    var q = this.value.trim().toLowerCase();
-    document.querySelectorAll('#planList .plan-item').forEach(function(a) {
-      a.style.display = !q || a.dataset.search.indexOf(q) >= 0 ? '' : 'none';
+  var PLAN_ID = {{ (plan.id if plan else '') | tojson }};
+  function post(url, body) {
+    return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})})
+      .then(function(r) { return r.json(); });
+  }
+  function createPlan() {
+    var name = document.getElementById('newPlanName').value.trim(), err = document.getElementById('newPlanError');
+    if (!name) { err.textContent = 'Enter a plan name.'; err.classList.remove('d-none'); return; }
+    var btn = document.getElementById('newPlanSave'); btn.disabled = true;
+    post('/api/planner/plans', {name: name}).then(function(d) {
+      if (!d.success) { btn.disabled = false; err.textContent = d.error || 'Could not create the plan.'; err.classList.remove('d-none'); return; }
+      location.href = '/planner?plan=' + encodeURIComponent(d.id);
+    }).catch(function() { btn.disabled = false; err.textContent = 'Network error. Please try again.'; err.classList.remove('d-none'); });
+  }
+  window.renamePlan = function() {
+    var cur = document.getElementById('planTitle').textContent.trim();
+    var name = prompt('Rename plan', cur);
+    if (!name || !name.trim() || name.trim() === cur) return;
+    post('/api/planner/plans/' + PLAN_ID + '/rename', {name: name.trim()}).then(function(d) {
+      if (!d.success) { alert(d.error || 'Could not rename.'); return; }
+      location.reload();
     });
+  };
+  window.deletePlan = function() {
+    if (!confirm('Delete this plan and all its tasks?')) return;
+    post('/api/planner/plans/' + PLAN_ID + '/delete').then(function(d) {
+      if (!d.success) { alert(d.error || 'Could not delete.'); return; }
+      location.href = '/planner';
+    });
+  };
+  document.addEventListener('DOMContentLoaded', function() {
+    var m = document.getElementById('newPlanModal');
+    m.addEventListener('shown.bs.modal', function() { document.getElementById('newPlanName').focus(); });
+    document.getElementById('newPlanSave').addEventListener('click', createPlan);
+    document.getElementById('newPlanName').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); createPlan(); } });
+    var inp = document.getElementById('planSearch');
+    if (inp) inp.addEventListener('input', function() {
+      var q = this.value.trim().toLowerCase();
+      document.querySelectorAll('#planList .plan-item').forEach(function(a) {
+        a.style.display = !q || a.dataset.search.indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+    var act = document.querySelector('#planList .plan-item.active');
+    if (act) act.scrollIntoView({block: 'nearest'});
   });
-  var act = document.querySelector('#planList .plan-item.active');
-  if (act) act.scrollIntoView({block: 'nearest'});
 })();
 </script>
 {% endblock %}

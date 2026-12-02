@@ -1,5 +1,4 @@
-{# Planner board for one project. Needs: project, planner_data, project_team, team_uids,
-   team_user_choices, task_progress, planner_next ('planner' or 'project'). #}
+{# Planner board for one plan. Needs: plan, planner_data, team_uids, team_user_choices. #}
 <style>
 .pl-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }
 .pl-summary { display:flex; align-items:center; gap:8px; font-size:13px; color:#475569; min-width:220px; }
@@ -114,12 +113,11 @@
 <!-- Team -->
 <div class="modal fade" id="plTeamModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
-    <form class="modal-content" method="POST" action="{{ url_for('project_team_update', project_id=project.firebase_id) }}">
-      <input type="hidden" name="next" value="{{ planner_next }}">
+    <form class="modal-content" method="POST" action="{{ url_for('planner_team_update', plan_id=plan.id) }}">
       <div class="modal-header"><h5 class="modal-title"><i class="bi bi-people me-2"></i>Team</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
-        <p class="text-muted small mb-2">Tick the people working on this project. Anyone you assign a task to is added automatically.</p>
+        <p class="text-muted small mb-2">Tick the people working on this plan. Anyone you assign a task to is added automatically.</p>
         <div style="max-height:320px;overflow:auto;">
           {% for u in team_user_choices %}
           <div class="form-check">
@@ -139,7 +137,7 @@
 
 <script>
 (function() {
-  var PID = {{ project.firebase_id | tojson }};
+  var PID = {{ plan.id | tojson }};
   var MY_UID = {{ (session.get('user_uid') or '') | tojson }};
   var D = {{ planner_data | tojson }};
   var tasks = D.tasks, buckets = D.buckets, users = D.users, team = D.team, today = D.today;
@@ -299,13 +297,13 @@
   function save(id, patch) {
     var t = byId(id); if (!t) return Promise.resolve();
     applyLocal(t, patch); render();
-    return post('/api/projects/' + PID + '/tasks/' + id + '/update', patch).then(function(d) {
+    return post('/api/planner/' + PID + '/tasks/' + id + '/update', patch).then(function(d) {
       if (!d.success) { alert(d.error || 'Could not save.'); location.reload(); return; }
       var i = tasks.indexOf(t); if (i >= 0 && d.task) { tasks[i] = d.task; render(); }
     }).catch(function() { alert('Network error. Please try again.'); location.reload(); });
   }
   function bucketAction(body) {
-    return post('/api/projects/' + PID + '/buckets', body).then(function(d) {
+    return post('/api/planner/' + PID + '/buckets', body).then(function(d) {
       if (!d.success) { alert(d.error || 'Could not update buckets.'); return; }
       if (body.action === 'rename') tasks.forEach(function(t) { if ((t.bucket || buckets[0]) === body.name) t.bucket = body.new_name; });
       if (body.action === 'delete') tasks.forEach(function(t) { if ((t.bucket || buckets[0]) === body.name) t.bucket = d.buckets[0]; });
@@ -319,7 +317,7 @@
     var us = document.getElementById('plAddUid'); if (us) body.assignee_uid = us.value;
     var p = patchFor(key); Object.keys(p).forEach(function(k) { body[k] = p[k]; });
     if (groupBy !== 'bucket') body.bucket = buckets[0];
-    post('/api/projects/' + PID + '/tasks', body).then(function(d) {
+    post('/api/planner/' + PID + '/tasks', body).then(function(d) {
       if (!d.success) { alert(d.error || 'Could not add the task.'); return; }
       tasks.push(d.task);
       if (d.task.assignee_uid && team.indexOf(d.task.assignee_uid) < 0) team.push(d.task.assignee_uid);
@@ -464,7 +462,7 @@
     document.getElementById('plmDelete').addEventListener('click', function() {
       if (!editing || !confirm('Delete this task?')) return;
       var id = editing;
-      post('/api/projects/' + PID + '/tasks/' + id + '/delete').then(function(d) {
+      post('/api/planner/' + PID + '/tasks/' + id + '/delete').then(function(d) {
         if (!d.success) { alert(d.error || 'Could not delete.'); return; }
         tasks = tasks.filter(function(t) { return t.id !== id; });
         bootstrap.Modal.getInstance(document.getElementById('plTaskModal')).hide();
