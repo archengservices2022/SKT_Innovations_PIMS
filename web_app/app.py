@@ -6711,7 +6711,21 @@ def planner():
     if sel:
         plan = dict(raw[sel], id=sel)
         ctx = _planner_ctx(sel, plan)
-    return render_template("planner/planner.html", plans=plans, selected_id=sel, plan=plan, **ctx)
+    # Projects offered in "New plan" — the project only supplies the plan's name.
+    plan_names = " | ".join(p["name"].lower() for p in plans)
+    projects = fb_get("/projects") or {}
+    project_choices = []
+    for p in (projects.values() if isinstance(projects, dict) else []):
+        if not isinstance(p, dict) or (p.get("status") or "").strip() == "Cancelled":
+            continue
+        num, pname = (p.get("project_number") or "").strip(), (p.get("project_name") or "").strip()
+        label = " — ".join(x for x in (num, pname) if x)
+        if label:
+            project_choices.append({"label": label[:120],
+                                    "has_plan": bool(num) and num.lower() in plan_names})
+    project_choices.sort(key=lambda x: x["label"], reverse=True)
+    return render_template("planner/planner.html", plans=plans, selected_id=sel, plan=plan,
+                           project_choices=project_choices, **ctx)
 
 
 @app.route("/api/planner/plans", methods=["POST"])

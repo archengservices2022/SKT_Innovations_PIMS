@@ -75,6 +75,16 @@
       <div class="modal-header"><h5 class="modal-title"><i class="bi bi-columns-gap me-2"></i>New plan</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
+        {% if project_choices %}
+        <label class="form-label" for="newPlanProject">Pick a project <span class="text-muted small">(optional)</span></label>
+        <select id="newPlanProject" class="form-select mb-1">
+          <option value="">— Not for a project —</option>
+          {% for pc in project_choices %}
+          <option value="{{ pc.label }}">{{ pc.label }}{{ '  (already has a plan)' if pc.has_plan }}</option>
+          {% endfor %}
+        </select>
+        <div class="form-text mb-3">Fills in the plan name for you. You can still change it below.</div>
+        {% endif %}
         <label class="form-label" for="newPlanName">Plan name</label>
         <input type="text" id="newPlanName" class="form-control" maxlength="120" placeholder="e.g. Website redesign">
         <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small d-none" id="newPlanError"></div>
@@ -122,6 +132,10 @@
   document.addEventListener('DOMContentLoaded', function() {
     var m = document.getElementById('newPlanModal');
     m.addEventListener('shown.bs.modal', function() { document.getElementById('newPlanName').focus(); });
+    var pick = document.getElementById('newPlanProject');
+    if (pick) pick.addEventListener('change', function() {
+      if (pick.value) document.getElementById('newPlanName').value = pick.value;
+    });
     document.getElementById('newPlanSave').addEventListener('click', createPlan);
     document.getElementById('newPlanName').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); createPlan(); } });
     var inp = document.getElementById('planSearch');
