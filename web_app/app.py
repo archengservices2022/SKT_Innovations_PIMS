@@ -33457,7 +33457,7 @@ def _generate_quote_pdf_bytes(quote_id: str):
         elems.append(field_table)
 
     add_form_field("Quote Number", quote.get('job_number',''))
-    add_form_field("Client / Company Name", quote.get('client_name',''))
+    add_form_field("Client / Company Name", quote.get('company_name') or quote.get('client_name') or '')
     add_form_field("Project Name", quote.get('project_name',''))
     add_form_field("Scope of Work", quote.get('description',''))
 
