@@ -1,18 +1,19 @@
 {% extends "base.html" %}
 {% block title %}{{ name }} — Employee Profile{% endblock %}
+{% block page_title %}Employee Details{% endblock %}
 
 {% block content %}
 <style>
-.prof-breadcrumb { font-size:15px; color:#64748b; margin-bottom:12px; }
-.prof-breadcrumb a { color:#0D9488; text-decoration:none; }
+.prof-breadcrumb { font-size:13px; color:#64748b; margin-bottom:12px; }
+.prof-breadcrumb a { color:#003D6A; text-decoration:none; }
 .prof-header { background:#fff; border-radius:12px; padding:24px 28px; margin-bottom:20px;
                box-shadow:0 1px 4px rgba(0,0,0,.06); border:1px solid #e2e8f0; }
 .prof-avatar { width:64px; height:64px; border-radius:50%; font-size:26px; font-weight:800;
                background:linear-gradient(135deg,#7C3AED,#0D9488); color:#fff;
                display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .prof-name   { font-size:22px; font-weight:800; color:#0f172a; line-height:1.2; }
-.prof-sub    { font-size:15px; color:#64748b; }
-.prof-meta   { font-size:14px; color:#64748b; display:flex; align-items:center; gap:6px; }
+.prof-sub    { font-size:13px; color:#64748b; }
+.prof-meta   { font-size:12px; color:#64748b; display:flex; align-items:center; gap:6px; }
 .prof-meta i { color:#94a3b8; }
 
 /* KPI cards */
@@ -22,37 +23,37 @@
 .kpi-card    { background:#fff; border-radius:10px; padding:14px 16px;
                box-shadow:0 1px 4px rgba(0,0,0,.06); border:1px solid #e2e8f0;
                text-decoration:none; display:block; transition:box-shadow .15s,border-color .15s; }
-.kpi-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); border-color:#0D9488; text-decoration:none; }
-.kpi-label   { font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+.kpi-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); border-color:#003D6A; text-decoration:none; }
+.kpi-label   { font-size:10px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
 .kpi-value   { font-size:17px; font-weight:800; color:#0f172a; line-height:1.1; }
-.kpi-sub     { font-size:12px; color:#94a3b8; margin-top:2px; }
+.kpi-sub     { font-size:10px; color:#94a3b8; margin-top:2px; }
 
 /* Financial bar */
 .fin-strip   { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:20px; }
 @media(max-width:768px){ .fin-strip { grid-template-columns:1fr; } }
 .fin-card    { background:#fff; border-radius:10px; padding:20px 24px;
                box-shadow:0 1px 4px rgba(0,0,0,.06); border:1px solid #e2e8f0; }
-.fin-title   { font-size:13px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+.fin-title   { font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
 .fin-big     { font-size:26px; font-weight:900; color:#0f172a; }
-.fin-detail  { font-size:14px; color:#64748b; margin-top:6px; }
+.fin-detail  { font-size:12px; color:#64748b; margin-top:6px; }
 
 /* Summary panels */
 .summary-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:20px; }
 @media(max-width:900px){ .summary-grid { grid-template-columns:1fr 1fr; } }
 @media(max-width:600px){ .summary-grid { grid-template-columns:1fr; } }
 .sum-panel  { background:#fff; border-radius:10px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,.06); border:1px solid #e2e8f0; }
-.sum-head   { font-size:15px; font-weight:700; color:#0f172a; border-bottom:1px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px; }
-.sum-row    { display:flex; justify-content:space-between; align-items:center; font-size:15px; padding:5px 0; }
+.sum-head   { font-size:13px; font-weight:700; color:#0f172a; border-bottom:1px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px; }
+.sum-row    { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:5px 0; }
 .sum-row-label { color:#64748b; }
 .sum-row-val   { font-weight:700; color:#0f172a; }
-.sum-total  { border-top:2px solid #e2e8f0; margin-top:6px; padding-top:8px; font-weight:800; font-size:16px; }
+.sum-total  { border-top:2px solid #e2e8f0; margin-top:6px; padding-top:8px; font-weight:800; font-size:14px; }
 
 /* Tables */
 .prof-table-card { background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.06); border:1px solid #e2e8f0; overflow:hidden; margin-bottom:20px; }
 .prof-table-head { padding:14px 20px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; }
-.prof-table-title { font-size:15px; font-weight:700; color:#0f172a; }
+.prof-table-title { font-size:13px; font-weight:700; color:#0f172a; }
 .prof-table-wrap  { overflow-x:auto; }
-.prof-table-wrap table { font-size:14px; width:100%; }
+.prof-table-wrap table { font-size:12px; width:100%; }
 .prof-table-wrap tbody tr { cursor:pointer; }
 .prof-table-wrap tbody tr:hover td { background:#f8fafc; }
 .proj-name-col { max-width:120px; overflow:hidden; text-overflow:ellipsis; }
@@ -60,160 +61,1147 @@
 .prof-table-wrap table th:nth-child(2) { max-width:120px; }
 .prof-table-wrap table th:nth-child(3) { width:140px; }
 
-.text-green { color:#16a34a; }
+.text-green { color:#0B5A94; }
 .text-amber { color:#b45309; }
 .text-red   { color:#be123c; }
 .text-blue  { color:#1d4ed8; }
 
 /* Status badges */
-.status-approved { background:#d1fae5; color:#065f46; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:700; display:inline-block; }
-.status-draft { background:#fed7aa; color:#92400e; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:700; display:inline-block; }
-.status-pending { background:#fef3c7; color:#b45309; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:700; display:inline-block; }
-.status-submitted { background:#dbeafe; color:#1e40af; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:700; display:inline-block; }
-.status-rejected { background:#fee2e2; color:#991b1b; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:700; display:inline-block; }
-.status-active { background:#d1fae5; color:#065f46; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:700; display:inline-block; }
-.status-completed { background:#d1fae5; color:#065f46; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:700; display:inline-block; }
+.status-approved { background:#d1fae5; color:#065f46; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; display:inline-block; }
+.status-draft { background:#fed7aa; color:#92400e; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; display:inline-block; }
+.status-pending { background:#fef3c7; color:#b45309; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; display:inline-block; }
+.status-submitted { background:#dbeafe; color:#1e40af; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; display:inline-block; }
+.status-rejected { background:#fee2e2; color:#991b1b; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; display:inline-block; }
+.status-active { background:#d1fae5; color:#065f46; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; display:inline-block; }
+.status-completed { background:#d1fae5; color:#065f46; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; display:inline-block; }
+
+/* ══ Employee details layout (profile card + tabs) ══════════════════════════ */
+.ep-crumb { font-size:13px; color:#64748b; margin-bottom:14px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.ep-crumb a { color:#0f172a; font-weight:600; text-decoration:none; }
+.ep-crumb a:hover { color:#0B5A94; }
+.ep-crumb i { font-size:10px; color:#94a3b8; }
+.ep-layout { display:grid; grid-template-columns:290px minmax(0,1fr); gap:20px; align-items:start; }
+@media (max-width:1100px){ .ep-layout { grid-template-columns:1fr; } }
+.ep-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:0 1px 4px rgba(15,23,42,.05); }
+.ep-profile { padding:18px; text-align:center; position:relative; }
+.ep-photo-wrap { position:relative; width:100%; aspect-ratio:1/1; border-radius:12px; overflow:hidden; background:linear-gradient(135deg,#DCE8F4,#e0f2fe); }
+.ep-photo-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+.ep-initials { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:72px; font-weight:800; color:#fff; background:linear-gradient(135deg,#0B5A94,#003D6A); }
+.ep-status { position:absolute; top:10px; right:10px; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; }
+.ep-status.active { background:#0B5A94; color:#fff; }
+.ep-status.terminated { background:#dc2626; color:#fff; }
+.ep-photo-btn { position:absolute; bottom:10px; right:10px; width:36px; height:36px; border-radius:50%; border:none; background:rgba(15,23,42,.72); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; }
+.ep-photo-btn:hover { background:#0B5A94; }
+.ep-photo-del { position:absolute; bottom:10px; left:10px; height:30px; padding:0 10px; border-radius:15px; border:none; background:rgba(255,255,255,.9); color:#b91c1c; font-size:11px; font-weight:700; cursor:pointer; }
+.ep-name { font-size:20px; font-weight:800; color:#0f172a; margin-top:14px; line-height:1.25; }
+.ep-empid { font-size:13px; color:#475569; font-weight:600; margin-top:2px; }
+.ep-desig { font-size:14px; color:#0f172a; margin-top:8px; font-weight:600; }
+.ep-dept { font-size:12.5px; color:#0B5A94; font-weight:600; margin-top:2px; }
+.ep-profile .btn-ep { margin-top:14px; }
+.btn-ep { background:#0B5A94; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer; text-decoration:none; }
+.btn-ep:hover { background:#003D6A; color:#fff; }
+.btn-ep-outline { background:#fff; color:#0f172a; border:1px solid #d6dde8; border-radius:8px; padding:7px 14px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer; text-decoration:none; }
+.btn-ep-outline:hover { border-color:#0B5A94; color:#003D6A; }
+.ep-quick { margin-top:16px; }
+.ep-quick-head { padding:12px 16px; border-bottom:1px solid #eef2f6; font-size:15px; font-weight:700; color:#0f172a; background:#f8fafc; border-radius:14px 14px 0 0; }
+.ep-quick-body { padding:10px 16px 14px; }
+.ep-qrow { display:flex; gap:8px; font-size:12.5px; padding:5px 0; }
+.ep-qrow .k { color:#0B5A94; font-weight:600; width:92px; flex-shrink:0; }
+.ep-qrow .v { color:#0f172a; word-break:break-word; }
+.ep-qrow a, .ep-row a { text-decoration:none; }
+.ep-qrow a:hover, .ep-row a:hover { color:#0B5A94 !important; text-decoration:underline; }
+.ep-quick-actions { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.ep-quick-actions .btn-ep-outline, .ep-quick-actions button { justify-content:center; width:100%; }
+
+/* Tabs */
+.ep-tabs { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:16px; }
+@media (max-width:1300px){ .ep-tabs { grid-template-columns:repeat(4,1fr); } }
+@media (max-width:640px){ .ep-tabs { grid-template-columns:repeat(2,1fr); } }
+.ep-tab { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 6px; text-align:center; cursor:pointer; color:#334155; font-size:12.5px; font-weight:600; line-height:1.25; transition:all .15s; }
+.ep-tab i { display:block; font-size:19px; color:#0B5A94; margin-bottom:4px; }
+.ep-tab:hover { border-color:#0B5A94; color:#003D6A; }
+.ep-tab.active { background:linear-gradient(135deg,#0B5A94,#003D6A); border-color:#003D6A; color:#fff; box-shadow:0 4px 12px rgba(0,61,106,.25); }
+.ep-tab.active i { color:#fff; }
+.ep-pane { display:none; }
+.ep-pane.active { display:block; }
+
+/* Section cards */
+.ep-section { background:#fff; border:1px solid #e2e8f0; border-radius:14px; margin-bottom:16px; box-shadow:0 1px 4px rgba(15,23,42,.04); }
+.ep-sec-head { display:flex; align-items:center; gap:10px; padding:13px 18px; border-bottom:1px solid #eef2f6; background:#f8fafc; border-radius:14px 14px 0 0; }
+.ep-sec-icon { width:32px; height:32px; border-radius:50%; background:#DCE8F4; color:#0B5A94; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.ep-sec-title { font-size:16px; font-weight:700; color:#0f172a; flex:1; }
+.ep-sec-note { font-size:11.5px; color:#64748b; font-weight:500; }
+.ep-sec-body { padding:16px 20px; }
+.ep-edit-btn { background:#fff; border:1px solid #C9DAEB; color:#003D6A; border-radius:7px; font-size:12.5px; font-weight:600; padding:5px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+.ep-edit-btn:hover { background:#EFF6FF; }
+.ep-grid { display:grid; grid-template-columns:1fr 1fr; column-gap:36px; }
+.ep-grid.one { grid-template-columns:1fr; }
+@media (max-width:760px){ .ep-grid { grid-template-columns:1fr; } }
+.ep-row { display:grid; grid-template-columns:170px 12px 1fr; padding:7px 0; font-size:13.5px; border-bottom:1px dashed #eef2f6; }
+.ep-row .lbl { color:#475569; }
+.ep-row .sep { color:#94a3b8; }
+.ep-row .val { color:#0f172a; font-weight:600; word-break:break-word; white-space:pre-line; }
+.ep-row .val.empty { color:#cbd5e1; font-weight:400; }
+.ep-sub-head { font-size:14px; font-weight:700; color:#0B5A94; margin:16px 0 4px; display:flex; align-items:center; gap:6px; }
+.ep-form { display:none; }
+.ep-section.editing .ep-view { display:none; }
+.ep-section.editing .ep-form { display:block; }
+.ep-section.editing .ep-edit-btn { display:none; }
+.ep-fgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; }
+@media (max-width:760px){ .ep-fgrid { grid-template-columns:1fr; } }
+.ep-fgrid label { font-size:12px; font-weight:600; color:#334155; margin-bottom:4px; display:block; }
+.ep-fgrid .full { grid-column:1/-1; }
+.ep-form .form-control, .ep-form .form-select { font-size:13px; border-radius:8px; }
+.ep-form .form-select, .ep-upload .form-select { background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); background-repeat:no-repeat; background-position:right .7rem center; background-size:12px 10px; padding-right:2rem; }
+.ep-form .form-control:focus, .ep-form .form-select:focus { border-color:#0B5A94; box-shadow:0 0 0 3px rgba(0,61,106,.12); }
+.ep-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid #eef2f6; }
+.ep-msg { font-size:12.5px; margin-right:auto; align-self:center; }
+.ep-hint { font-size:11.5px; color:#64748b; margin-top:10px; }
+.ep-mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:900px){ .ep-mini-grid { grid-template-columns:1fr; } }
+.ep-mini .ep-row { grid-template-columns:140px 12px 1fr; font-size:13px; }
+.ep-actionbar { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:4px 0 8px; }
+.btn-ep-blue { background:#2563eb; } .btn-ep-blue:hover { background:#1d4ed8; }
+.btn-ep-purple { background:#7c3aed; } .btn-ep-purple:hover { background:#6d28d9; }
+
+/* List tables (education / experience) */
+.ep-ltable { width:100%; font-size:13px; }
+.ep-ltable th { font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:#64748b; font-weight:700; padding:8px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+.ep-ltable td { padding:9px 10px; border-bottom:1px solid #f1f5f9; color:#0f172a; vertical-align:top; }
+.ep-ltable td.empty { text-align:center; color:#94a3b8; padding:18px; }
+.ep-ledit td { padding:4px; }
+.ep-ledit input, .ep-ledit textarea { font-size:12.5px; }
+.ep-row-del { border:none; background:none; color:#dc2626; font-size:16px; cursor:pointer; }
+
+/* Banking */
+.ep-salary-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+@media (max-width:900px){ .ep-salary-strip { grid-template-columns:repeat(2,1fr); } }
+.ep-stat { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; }
+.ep-stat .k { font-size:11px; color:#64748b; text-transform:uppercase; font-weight:700; letter-spacing:.4px; }
+.ep-stat .v { font-size:18px; font-weight:800; color:#0f172a; margin-top:3px; }
+.ep-mask-btn { border:none; background:none; color:#0B5A94; font-size:13px; cursor:pointer; padding:0 0 0 6px; }
+
+/* Documents */
+.ep-upload { border:2px dashed #C9DAEB; border-radius:12px; padding:16px; background:#F6F9FD; }
+.ep-docs { width:100%; font-size:13px; }
+.ep-docs th { font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:#64748b; font-weight:700; padding:9px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+.ep-docs td { padding:10px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+.ep-doc-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.ep-doc-icon.pdf { background:#fee2e2; color:#dc2626; } .ep-doc-icon.img { background:#e0f2fe; color:#0284c7; }
+.ep-doc-icon.doc { background:#dbeafe; color:#1d4ed8; } .ep-doc-icon.xls { background:#dcfce7; color:#16a34a; }
+.ep-doc-icon.other { background:#f1f5f9; color:#475569; }
+.ep-doc-title { font-weight:700; color:#0f172a; }
+.ep-doc-meta { font-size:11.5px; color:#64748b; }
+.ep-cat { font-size:11px; font-weight:700; background:#EFF6FF; color:#003D6A; border:1px solid #C9DAEB; border-radius:20px; padding:2px 9px; white-space:nowrap; }
+.ep-exp { font-size:11px; font-weight:700; border-radius:20px; padding:2px 8px; white-space:nowrap; }
+.ep-exp.ok { background:#f1f5f9; color:#475569; } .ep-exp.soon { background:#fef3c7; color:#b45309; } .ep-exp.past { background:#fee2e2; color:#b91c1c; }
+.ep-doc-actions a, .ep-doc-actions button { border:1px solid #e2e8f0; background:#fff; border-radius:7px; padding:4px 8px; font-size:13px; color:#334155; cursor:pointer; text-decoration:none; }
+.ep-doc-actions a:hover { border-color:#0B5A94; color:#0B5A94; }
+.ep-doc-actions button:hover { border-color:#dc2626; color:#dc2626; }
+.ep-doc-filter { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.ep-doc-filter button { border:1px solid #e2e8f0; background:#fff; border-radius:20px; padding:3px 12px; font-size:12px; font-weight:600; color:#475569; cursor:pointer; }
+.ep-doc-filter button.active { background:#0B5A94; border-color:#0B5A94; color:#fff; }
+
+@media print {
+  .ep-tabs, .no-print, .ep-edit-btn, .ep-photo-btn, .ep-photo-del, .ep-quick-actions, .ep-actionbar, .ep-upload { display:none !important; }
+  .ep-pane { display:block !important; }
+  .ep-pane[data-pane="overview"], .ep-pane[data-pane="documents"] { display:none !important; }
+  .ep-layout { grid-template-columns:220px 1fr; }
+  .ep-section, .ep-card { box-shadow:none; break-inside:avoid; }
+}
+
+/* ══ Reference look: compact profile card, icon rows, striped values ══ */
+.ep-layout { grid-template-columns:300px minmax(0,1fr); gap:18px; }
+.ep-crumb { margin-bottom:12px; }
+.ep-profile { padding:22px 18px 18px; }
+.ep-more { position:absolute; top:20px; left:22px; z-index:3; }
+.ep-more-btn { background:rgba(255,255,255,.85) !important; }
+.ep-more-btn { width:30px; height:30px; border-radius:8px; border:none; background:transparent; color:#64748b; font-size:17px; display:flex; align-items:center; justify-content:center; }
+.ep-more-btn:hover { background:#f1f5f9; color:#0f172a; }
+.ep-more .dropdown-item { font-size:13px; }
+.ep-photo-wrap { width:190px; height:190px; aspect-ratio:auto; margin:0 auto; border-radius:16px; box-shadow:0 4px 14px rgba(15,23,42,.12); background:#eef2f6; }
+.ep-initials { font-size:78px; }
+.ep-status { position:absolute; top:14px; right:14px; display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; padding:3px 12px 3px 10px; border-radius:20px; border:2px solid #fff; box-shadow:0 2px 8px rgba(15,23,42,.15); z-index:2; }
+.ep-status .dot { width:7px; height:7px; border-radius:50%; background:#fff; }
+.ep-status.active { background:#0B5A94; color:#fff; }
+.ep-photo-btn { width:34px; height:34px; bottom:9px; right:9px; font-size:15px; background:rgba(15,23,42,.75); }
+.ep-photo-del { left:9px; bottom:9px; width:30px; height:30px; padding:0; border-radius:50%; background:rgba(255,255,255,.92); color:#b91c1c; font-size:13px; display:flex; align-items:center; justify-content:center; }
+.ep-name { font-size:24px; font-weight:800; margin-top:12px; letter-spacing:-.2px; }
+.ep-desig { font-size:15.5px; font-weight:600; color:#1e293b; margin-top:2px; }
+.ep-dept { display:inline-block; margin-top:8px; background:#DCE8F4; color:#002D4F; font-size:13px; font-weight:700; padding:3px 16px; border-radius:8px; }
+.ep-dept:empty, .ep-empid:empty { display:none; }
+.ep-empid { font-size:12px; color:#64748b; margin-top:6px; }
+.ep-contact-btns { display:flex; justify-content:center; gap:26px; margin:12px 0 12px; }
+.ep-contact-btns a { width:44px; height:44px; border-radius:50%; border:1.5px solid #C9DAEB; background:#fff; color:#003D6A; font-size:18px; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 1px 3px rgba(15,23,42,.06); transition:all .15s; }
+.ep-contact-btns a:hover { background:#EFF6FF; border-color:#0B5A94; }
+.ep-contact-btns a.disabled { opacity:.45; pointer-events:none; }
+.ep-profile .ep-edit-profile { margin-top:0; width:86%; justify-content:center; padding:10px 14px; font-size:15px; border-radius:10px; background:#003D6A; }
+.ep-profile .ep-edit-profile:hover { background:#002D4F; }
+.ep-quick { margin-top:14px; }
+.ep-quick-head { display:flex; align-items:center; gap:10px; background:linear-gradient(90deg,#E7EFF7,#F3F7FB); font-size:17px; padding:11px 16px; border-bottom:none; }
+.ep-quick-head .qi { width:26px; height:26px; border-radius:50%; background:#003D6A; color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; }
+.ep-quick-body { padding:8px 14px 10px; }
+.ep-qrow { display:grid; grid-template-columns:24px 104px 1fr; align-items:center; padding:7px 2px; border-bottom:1px solid #f1f5f9; font-size:13.5px; gap:0; }
+.ep-qrow:last-child { border-bottom:none; }
+.ep-qrow .ri { color:#003D6A; font-size:15px; }
+.ep-qrow .k { color:#334155; font-weight:500; width:auto; }
+.ep-qrow .v { font-weight:600; color:#0f172a; }
+.ep-qrow .v a { color:#0f172a; }
+.ep-pill { display:inline-block; background:#DCE8F4; color:#003D6A; font-size:12.5px; font-weight:700; padding:2px 12px; border-radius:6px; }
+.ep-pill.red { background:#fee2e2; color:#b91c1c; }
+
+.ep-tabs { gap:10px; margin-bottom:14px; }
+.ep-tab { border-radius:12px; padding:10px 6px 8px; font-size:13.5px; font-weight:700; color:#0f172a; box-shadow:0 1px 4px rgba(15,23,42,.06); min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.ep-tab i { font-size:26px; color:#003D6A; margin-bottom:3px; line-height:1; }
+.ep-tab.active { background:linear-gradient(180deg,#003D6A,#00294A); border-color:#00294A; box-shadow:0 4px 14px rgba(0,61,106,.3); }
+
+.ep-section { border-radius:14px; margin-bottom:14px; }
+.ep-sec-head { background:linear-gradient(90deg,#E7EFF7,#F4F8FC); border-bottom:none; padding:9px 16px; margin:6px 6px 0; border-radius:10px; }
+.ep-sec-icon { width:auto; height:auto; background:none; color:#003D6A; font-size:23px; }
+.ep-sec-title { font-size:17px; }
+.ep-sec-body { padding:8px 14px 12px; }
+.ep-edit-btn { border-color:#B8CDE3; background:#fff; padding:4px 12px; }
+.ep-grid { column-gap:26px; position:relative; }
+.ep-grid:not(.one)::before { content:""; position:absolute; top:4px; bottom:4px; left:50%; width:1px; background:#e5e9ef; }
+.ep-row { grid-template-columns:24px 150px 14px 1fr; align-items:center; padding:4px 8px; border-bottom:none; border-radius:6px; font-size:13.5px; }
+.ep-row .ri { color:#003D6A; font-size:15px; }
+.ep-row .lbl { color:#334155; }
+.ep-row .val { font-weight:700; font-size:14px; }
+.ep-grid:not(.one) > .ep-row:nth-child(4n+3), .ep-grid:not(.one) > .ep-row:nth-child(4n+4),
+.ep-grid.one > .ep-row:nth-child(even) { background:#F5F7FA; }
+.ep-mini .ep-row { grid-template-columns:24px 140px 14px 1fr; font-size:13.5px; padding:3px 8px; line-height:1.35; }
+.ep-mini-grid { gap:14px; margin-bottom:14px; }
+.ep-mini-grid > .ep-section { margin-bottom:0; }
+.ep-actionbar { gap:16px; margin:2px 0 6px; }
+.ep-actionbar .btn-ep { padding:10px 28px; font-size:15px; border-radius:10px; }
+.ep-actionbar .btn-ep:not(.btn-ep-blue):not(.btn-ep-purple) { background:#003D6A; }
+
+/* rows: flex so a missing icon can never squeeze the value column */
+.ep-row { display:flex !important; align-items:flex-start; gap:0; }
+.ep-row .ri { flex:0 0 24px; padding-top:2px; }
+.ep-row .lbl { flex:0 0 150px; min-width:0; padding-right:6px; }
+.ep-row .sep { flex:0 0 14px; }
+.ep-row .val { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.ep-mini .ep-row .lbl { flex-basis:140px; }
+@media (max-width:1300px){ .ep-row .lbl { flex-basis:128px; } }
+
+/* Contact full width, then Employment / Family / Education in one row */
+.ep-mini-grid.ep-mini-3 { grid-template-columns:repeat(3, minmax(0,1fr)); }
+@media (max-width:1200px){ .ep-mini-grid.ep-mini-3 { grid-template-columns:1fr; } }
+.ep-mini-3 .ep-row { font-size:13px; padding:4px 6px; }
+.ep-mini-3 .ep-row .lbl { flex-basis:128px; }
+.ep-mini-3 .ep-row .val { font-size:13.5px; }
+.ep-mini-3 .ep-sec-title { font-size:15.5px; }
+.ep-mini-3 .ep-sec-head { padding:9px 12px; }
+.ep-mini-3 .ep-edit-btn { padding:3px 9px; font-size:12px; }
+
+.ep-mini-3 .ep-row .sep { display:none; }
+.ep-mini-3 .ep-row .ri { flex-basis:22px; }
+.ep-mini-3 .ep-row .lbl { flex-basis:118px; font-size:12.5px; color:#475569; }
+.ep-mini-3 .ep-row .val { font-size:13px; overflow-wrap:break-word; }
+.ep-mini-3 .ep-sec-title { font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.ep-mini-3 .ep-sec-icon { font-size:20px; }
+.ep-mini-3 .ep-sec-head { gap:8px; }
+.ep-mini-3 .ep-view-btn { width:28px; height:28px; padding:0; border-radius:50%; justify-content:center; flex-shrink:0; }
+.ep-mini-3 .ep-view-btn .t { display:none; }
+
+.ep-wide { margin-top:14px; }
+.ep-wide .ep-mini-grid { margin-bottom:14px; }
+.ep-wide .ep-mini-3 .ep-row .lbl { flex-basis:150px; font-size:13px; }
+.ep-wide .ep-mini-3 .ep-row .val { font-size:13.5px; }
+
+/* Personal tab: Personal + Contact cards stretch to end level with Quick Info */
+@media (min-width:1101px){
+  .ep-layout { align-items:stretch; }
+  .ep-layout > div:last-child { display:flex; flex-direction:column; }
+  .ep-layout .ep-pane.active[data-pane="personal"] { flex:1 1 auto; display:flex; flex-direction:column; }
+  .ep-layout .ep-pane[data-pane="personal"] > .ep-section { flex:1 1 auto; display:flex; flex-direction:column; }
+  .ep-layout .ep-pane[data-pane="personal"] > .ep-section:last-child { margin-bottom:0; }
+  .ep-layout .ep-pane[data-pane="personal"] > .ep-section > .ep-sec-body { flex:1 1 auto; display:flex; flex-direction:column; }
+  .ep-layout .ep-pane[data-pane="personal"] > .ep-section:not(.editing) .ep-view { flex:1 1 auto; display:flex; }
+  .ep-layout .ep-pane[data-pane="personal"] .ep-view > .ep-grid { flex:1 1 auto; align-content:space-evenly; }
+  .ep-layout > div:first-child { display:flex; flex-direction:column; }
+  .ep-layout:has(.ep-pane.active[data-pane="personal"]) > div:first-child > .ep-quick,
+  .ep-layout:has(.ep-pane.active[data-pane="documents"]) > div:first-child > .ep-quick { flex:1 1 auto; }
+  .ep-layout .ep-pane.active[data-pane="documents"] { flex:1 1 auto; display:flex; flex-direction:column; }
+  .ep-layout .ep-pane[data-pane="documents"] > .ep-section:last-child { flex:1 1 auto; margin-bottom:0; }
+}
+
+/* Signature block */
+.ep-with-sign { display:flex; gap:18px; align-items:stretch; }
+.ep-with-sign > .ep-grid { flex:1 1 auto; min-width:0; }
+.ep-sign { flex:0 0 230px; display:flex; flex-direction:column; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px 12px; background:#FBFCFE; }
+.ep-sign-title { font-size:14.5px; font-weight:700; color:#0f172a; text-align:center; margin-bottom:8px; }
+.ep-sign-title i { color:#003D6A; }
+.ep-sign-box { flex:1 1 auto; min-height:110px; border:1.5px dashed #C9DAEB; border-radius:10px; background:#fff; display:flex; align-items:center; justify-content:center; padding:8px; overflow:hidden; }
+.ep-sign-box img { max-width:100%; max-height:130px; object-fit:contain; }
+.ep-sign-empty { font-size:12.5px; color:#94a3b8; }
+.ep-sign-actions { display:flex; gap:6px; margin-top:8px; }
+.ep-sign-actions button { flex:1; border:1px solid #C9DAEB; background:#fff; color:#003D6A; border-radius:8px; font-size:12.5px; font-weight:600; padding:5px 6px; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+.ep-sign-actions button:hover { background:#EFF6FF; border-color:#0B5A94; }
+.ep-sign-actions button.del { flex:0 0 34px; color:#b91c1c; border-color:#fecaca; }
+.ep-sign-actions button.del:hover { background:#fef2f2; }
+.ep-with-sign .ep-row .lbl { flex-basis:136px; }
+@media (max-width:1300px){ .ep-with-sign { flex-direction:column; } .ep-sign { flex-basis:auto; } }
+.ep-pad-wrap { position:relative; border:1.5px dashed #C9DAEB; border-radius:12px; background:#fff; height:240px; }
+.ep-pad-wrap canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; border-radius:12px; }
+.ep-pad-line { position:absolute; left:8%; right:8%; bottom:58px; border-bottom:1.5px solid #e2e8f0; pointer-events:none; }
+.ep-pad-hint { position:absolute; left:0; right:0; bottom:28px; text-align:center; font-size:12.5px; color:#94a3b8; pointer-events:none; }
+.ep-pad-wrap.inked .ep-pad-hint { display:none; }
+@media print { .ep-sign { break-inside:avoid; } }
+.ep-sign { flex-basis:205px; }
+.ep-with-sign { gap:14px; }
+.ep-with-sign .ep-grid { column-gap:18px; }
+.ep-with-sign .ep-row { padding:4px 6px; }
+.ep-with-sign .ep-row .ri { flex-basis:22px; }
+.ep-with-sign .ep-row .lbl { flex-basis:118px; font-size:13px; }
+.ep-with-sign .ep-row .sep { flex-basis:12px; }
+
+/* Compact: profile card, Personal Information, Signature */
+.ep-profile { padding:14px 16px 14px; }
+.ep-photo-wrap { width:100%; height:240px; border-radius:10px; }
+.ep-photo-wrap img { object-position:center 20%; }
+.ep-initials { font-size:72px; }
+.ep-status { top:22px; right:24px; font-size:11.5px; padding:2px 10px 2px 8px; }
+.ep-photo-btn { width:30px; height:30px; font-size:13px; bottom:7px; right:7px; }
+.ep-photo-del { width:26px; height:26px; font-size:12px; bottom:7px; left:7px; }
+.ep-name { font-size:21px; margin-top:8px; }
+.ep-desig { font-size:14px; margin-top:0; }
+.ep-dept { margin-top:5px; font-size:12.5px; padding:2px 12px; }
+.ep-empid { margin-top:3px; }
+.ep-contact-btns { gap:20px; margin:9px 0 10px; }
+.ep-contact-btns a { width:36px; height:36px; font-size:15px; }
+.ep-profile .ep-edit-profile { padding:7px 12px; font-size:14px; border-radius:9px; }
+.ep-quick { margin-top:12px; }
+.ep-quick-head { padding:9px 14px; font-size:16px; }
+.ep-quick-body { padding:4px 14px 6px; }
+.ep-qrow { padding:5px 2px; font-size:13px; }
+.ep-tab { min-height:68px; padding:8px 6px 6px; }
+.ep-tab i { font-size:23px; }
+.ep-tabs { margin-bottom:12px; }
+.ep-sec-head { padding:7px 14px; }
+.ep-sec-title { font-size:16px; }
+.ep-sec-icon { font-size:20px; }
+.ep-sec-body { padding:6px 12px 10px; }
+.ep-with-sign .ep-row { padding:3px 6px; }
+.ep-sign { padding:8px 10px 10px; }
+.ep-sign-title { font-size:13.5px; margin-bottom:6px; }
+.ep-sign-box { min-height:80px; }
+.ep-sign-box img { max-height:90px; }
+.ep-sign-actions { margin-top:6px; }
+.ep-sign-actions button { padding:3px 6px; font-size:12px; }
+.ep-section { margin-bottom:12px; }
+.ep-empid { margin-top:1px; margin-bottom:4px; font-size:12.5px; font-weight:600; color:#475569; }
+
+.ep-term-btn { background:#fff; border:1px solid #fecaca; color:#b91c1c; border-radius:7px; font-size:12.5px; font-weight:600; padding:4px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+.ep-term-btn:hover { background:#fef2f2; border-color:#dc2626; }
+.ep-term-btn.reactivate { border-color:#C3D7EC; color:#003D6A; }
+.ep-term-btn.reactivate:hover { background:#EFF6FF; border-color:#0B5A94; }
+.ep-section.editing .ep-term-btn { display:none; }
+.ep-profile .ep-edit-profile { margin-top:12px; }
+
+/* ⋮ menu: top-right of the photo */
+.ep-more { top:22px !important; left:auto !important; right:24px; }
+.ep-more-btn { width:32px; height:32px; border-radius:50% !important; background:rgba(255,255,255,.92) !important; color:#0f172a !important; font-size:16px; box-shadow:0 2px 8px rgba(15,23,42,.18); backdrop-filter:blur(4px); transition:all .15s; }
+.ep-more-btn:hover, .ep-more-btn[aria-expanded="true"] { background:#fff !important; color:#003D6A !important; box-shadow:0 3px 12px rgba(15,23,42,.25); }
+.ep-more .dropdown-menu { min-width:190px; padding:6px; border-radius:10px; border:1px solid #e2e8f0; margin-top:6px !important; }
+.ep-more .dropdown-item { border-radius:7px; padding:7px 10px; font-size:13px; font-weight:500; }
+.ep-more .dropdown-item i { width:18px; color:#64748b; }
+.ep-more .dropdown-item:hover { background:#EFF6FF; color:#003D6A; }
+.ep-more .dropdown-item:hover i { color:#003D6A; }
+.ep-more .dropdown-item.text-danger i { color:#dc2626; }
+.ep-more .dropdown-item.text-danger:hover { background:#fef2f2; color:#b91c1c !important; }
+
+/* Status badge on the photo */
+.ep-badge { position:absolute; top:9px; right:9px; z-index:2; display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(255,255,255,.95); color:#003D6A; font-size:11px; font-weight:700; letter-spacing:.2px; line-height:1.3; box-shadow:0 2px 8px rgba(15,23,42,.15); backdrop-filter:blur(4px); }
+.ep-badge .dot { width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 2.5px rgba(34,197,94,.22); }
+.ep-badge.off { color:#b91c1c; }
+.ep-badge.off .dot { background:#ef4444; box-shadow:0 0 0 2.5px rgba(239,68,68,.22); }
+
+/* Choose-or-type field: looks like a dropdown, accepts any text */
+.ep-form .ep-combo { background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); background-repeat:no-repeat; background-position:right .7rem center; background-size:12px 10px; padding-right:2rem; }
+.ep-combo-wrap { position:relative; }
+.ep-form .ep-combo { cursor:pointer; }
+.ep-combo-list { position:absolute; left:0; right:0; top:calc(100% + 2px); z-index:1060; margin:0; padding:2px 0; list-style:none; background:#fff; border:1px solid #94a3b8; border-radius:4px; box-shadow:0 6px 16px rgba(15,23,42,.14); max-height:230px; overflow-y:auto; }
+.ep-combo-list li { padding:6px 12px; font-size:13.5px; color:#0f172a; cursor:pointer; line-height:1.35; }
+.ep-combo-list li:hover { background:#f1f5f9; }
+.ep-combo-list li.active { background:#1967d2; color:#fff; }
+
+/* Family & Emergency tab: a little roomier (not stretched) */
+.ep-pane[data-pane="family"] .ep-sec-body { padding:8px 14px 12px; }
+.ep-pane[data-pane="family"] .ep-row { padding:6px 8px; }
+
+/* Education & Experience */
+.ep-lcard { position:relative; border:1px solid #e2e8f0; border-radius:12px; padding:14px 46px 14px 14px; margin-bottom:12px; background:#FBFCFE; }
+.ep-lcard-del { position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:8px; border:1px solid #fecaca; background:#fff; color:#b91c1c; font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.ep-lcard-del:hover { background:#fef2f2; }
+.ep-lgrid { grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px 14px; }
+@media (max-width:1300px){ .ep-lgrid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.ep-lview .ep-ltable td { vertical-align:top; }
+.ep-lmain { font-weight:700; color:#0f172a; }
+.ep-lsub { font-size:12px; color:#64748b; margin-top:2px; }
+.ep-lsub-in { font-size:12px; color:#64748b; font-weight:500; }
+.ep-present { display:inline-block; background:#DCE8F4; color:#003D6A; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:6px; }
+.ep-lresp { white-space:pre-line; max-width:360px; color:#334155; font-size:12.5px; }
+.ep-cc { display:inline-block; font-size:10px; font-weight:800; letter-spacing:.4px; padding:1px 5px; border-radius:4px; margin-right:5px; vertical-align:1px; }
+.ep-cc.bd { background:#dcfce7; color:#166534; }
+.ep-cc.us { background:#dbeafe; color:#1e40af; }
+
+/* Required documents checklist */
+.ep-progress { width:140px; height:8px; border-radius:6px; background:#e2e8f0; overflow:hidden; flex-shrink:0; }
+.ep-progress span { display:block; height:100%; background:linear-gradient(90deg,#3B7FC0,#003D6A); border-radius:6px; }
+.ep-check-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px 16px; }
+@media (max-width:900px){ .ep-check-grid { grid-template-columns:1fr; } }
+.ep-check { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; background:#f8fafc; border:1px solid #eef2f6; font-size:13px; }
+.ep-check .st { font-size:16px; line-height:1; }
+.ep-check.ok .st { color:#0B5A94; }
+.ep-check.missing .st { color:#dc2626; }
+.ep-check.opt .st { color:#94a3b8; }
+.ep-check .nm { flex:1; color:#0f172a; font-weight:600; min-width:0; }
+.ep-check.missing .nm { color:#334155; font-weight:500; }
+.ep-check .ac { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+.ep-opt { font-size:10.5px; font-weight:600; color:#64748b; background:#eef2f6; border-radius:4px; padding:1px 6px; margin-left:4px; }
+.ep-check-btn { border:1px solid #B8CDE3; background:#fff; color:#003D6A; border-radius:6px; font-size:11.5px; font-weight:600; padding:2px 10px; cursor:pointer; }
+.ep-check-btn:hover { background:#EFF6FF; }
+.ep-check-btn.ghost { border-color:#e2e8f0; color:#475569; }
+.ep-check-done { font-size:11.5px; color:#003D6A; font-weight:600; }
+
+/* Education / experience row icons */
+.ep-rwrap { display:flex; align-items:flex-start; gap:10px; }
+.ep-rico { width:32px; height:32px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.ep-rico.phd { background:#fef3c7; color:#b45309; }
+.ep-rico.pg { background:#ede9fe; color:#6d28d9; }
+.ep-rico.ug { background:#dbeafe; color:#1d4ed8; }
+.ep-rico.dip { background:#cffafe; color:#0e7490; }
+.ep-rico.hs { background:#fce7f3; color:#be185d; }
+.ep-rico.sc { background:#ffedd5; color:#c2410c; }
+.ep-rico.ot { background:#f1f5f9; color:#475569; }
+.ep-rico.now { background:#DCE8F4; color:#003D6A; }
+.ep-rico.past { background:#f1f5f9; color:#475569; }
+.ep-rico.in { background:#e0f2fe; color:#0369a1; }
+.ep-rico.fr { background:#ede9fe; color:#6d28d9; }
+.ep-rico.ct { background:#fef3c7; color:#b45309; }
+.ep-rico.pt { background:#fce7f3; color:#be185d; }
+
+.ep-doc-thumb { width:34px; height:34px; border-radius:8px; overflow:hidden; flex-shrink:0; border:1px solid #e2e8f0; background:#f8fafc; display:inline-flex; align-items:center; justify-content:center; }
+.ep-doc-thumb img { width:100%; height:100%; object-fit:cover; }
+.ep-doc-thumb.sig { background:#fff; }
+.ep-doc-thumb.sig img { object-fit:contain; padding:2px; }
+
+/* Styled confirm / alert dialogs */
+.ep-dlg-back { position:fixed; inset:0; z-index:2000; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px; opacity:0; transition:opacity .15s; }
+.ep-dlg-back.show { opacity:1; }
+.ep-dlg { width:100%; max-width:440px; background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 24px 60px rgba(15,23,42,.28); transform:translateY(8px) scale(.98); transition:transform .15s; }
+.ep-dlg-back.show .ep-dlg { transform:none; }
+.ep-dlg-head { display:flex; align-items:center; gap:10px; padding:16px 22px; color:#fff; font-size:17px; font-weight:700; }
+.ep-dlg-head i { font-size:20px; }
+.ep-dlg.green .ep-dlg-head { background:#003D6A; }
+.ep-dlg.red .ep-dlg-head { background:#dc2626; }
+.ep-dlg-body { padding:20px 22px 18px; }
+.ep-dlg-msg { font-size:14.5px; color:#334155; line-height:1.5; }
+.ep-dlg-box { margin-top:14px; padding:11px 14px; border-radius:10px; font-size:13.5px; font-weight:600; word-break:break-word; }
+.ep-dlg.green .ep-dlg-box { background:#EFF6FF; border:1px solid #C3D7EC; color:#002D4F; }
+.ep-dlg.red .ep-dlg-box { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+.ep-dlg-foot { display:flex; justify-content:flex-end; gap:10px; padding:14px 22px; border-top:1px solid #eef2f6; }
+.ep-dlg-foot button { border-radius:10px; padding:9px 20px; font-size:14px; font-weight:600; border:1px solid transparent; display:inline-flex; align-items:center; gap:7px; cursor:pointer; }
+.ep-dlg-cancel { background:#f8fafc; border-color:#e2e8f0 !important; color:#475569; }
+.ep-dlg-cancel:hover { background:#f1f5f9; }
+.ep-dlg.green .ep-dlg-ok { background:#003D6A; color:#fff; }
+.ep-dlg.green .ep-dlg-ok:hover { background:#002D4F; }
+.ep-dlg.red .ep-dlg-ok { background:#dc2626; color:#fff; }
+.ep-dlg.red .ep-dlg-ok:hover { background:#b91c1c; }
+.ep-dlg-foot button:focus-visible { outline:3px solid rgba(0,61,106,.3); outline-offset:1px; }
+
+/* Overview: cards in the same row are the same height */
+.ep-pane[data-pane="overview"] .row > [class*="col-"] { display:flex; flex-direction:column; }
+.ep-pane[data-pane="overview"] .row > [class*="col-"] > .prof-table-card { flex:1 1 auto; margin-bottom:0; }
+.ep-pane[data-pane="overview"] .d-flex > .prof-table-card { margin-bottom:0; }
+
+/* Work & Pay Overview — tiles and cost / hours / commission cards */
+.ep-ov-card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:6px 6px 12px; margin-bottom:16px; box-shadow:0 1px 3px rgba(15,23,42,.04); }
+.ep-ov-head { display:flex; align-items:center; gap:12px; background:linear-gradient(90deg,#E7EFF7,#F3F7FB); border-radius:12px; padding:9px 12px; font-size:17px; font-weight:700; color:#0f172a; }
+.ep-ov-hicon { width:30px; height:30px; border-radius:8px; background:#003D6A; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:15px; }
+.ep-ov-tiles { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:10px; padding:10px 8px 0; }
+@media (max-width:1300px){ .ep-ov-tiles { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+@media (max-width:600px){ .ep-ov-tiles { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.ep-ov-tile { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; padding:10px 6px 12px; border:1px solid #edf1f5; border-radius:12px; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.05); text-decoration:none; color:#0f172a; transition:box-shadow .15s, transform .15s; }
+.ep-ov-tile:hover { box-shadow:0 6px 16px rgba(15,23,42,.09); transform:translateY(-1px); color:#0f172a; }
+.ep-ov-tile i { font-size:16px; color:#003D6A; line-height:1; margin-bottom:6px; }
+.ep-ov-tile .v { font-size:20px; font-weight:800; line-height:1.15; color:#0f172a; white-space:nowrap; }
+.ep-ov-tile .v.green { color:#003D6A; }
+.ep-ov-tile .v.amber { color:#d97706; }
+.ep-ov-tile .l { font-size:12.5px; color:#334155; margin-top:3px; }
+
+.ep-ov-fin { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-bottom:16px; }
+@media (max-width:1000px){ .ep-ov-fin { grid-template-columns:1fr; } }
+.ep-ov-fcard { position:relative; overflow:hidden; display:block; border-radius:16px; padding:18px 20px 16px; border:1px solid; text-decoration:none; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,.04); }
+a.ep-ov-fcard:hover { box-shadow:0 6px 16px rgba(15,23,42,.09); color:#0f172a; }
+.ep-ov-fcard.green { background:linear-gradient(120deg,#F3F7FB 0%,#E3ECF6 100%); border-color:#D2E0EE; }
+.ep-ov-fcard.blue { background:linear-gradient(120deg,#f2f7ff 0%,#e4eefd 100%); border-color:#d6e4fb; }
+.ep-ov-fcard.purple { background:linear-gradient(120deg,#f8f5ff 0%,#efe8fd 100%); border-color:#e5dbfb; }
+.ep-ov-fcard .t { position:relative; display:flex; align-items:center; gap:14px; font-size:14.5px; font-weight:700; color:#0f172a; }
+.ep-ov-fcard .t i { font-size:22px; width:24px; text-align:center; }
+.ep-ov-fcard.green .t i { color:#003D6A; }
+.ep-ov-fcard.blue .t i { color:#2563eb; }
+.ep-ov-fcard.purple .t i { color:#7c3aed; }
+.ep-ov-fcard .big { position:relative; font-size:30px; font-weight:800; line-height:1.2; margin:8px 0 10px 38px; letter-spacing:-.3px; }
+.ep-ov-fcard.green .big, .ep-ov-fcard.purple .big { color:#003D6A; }
+.ep-ov-fcard.blue .big { color:#0f172a; }
+.ep-ov-fcard .big .u { font-size:17px; font-weight:600; color:#1e40af; }
+.ep-ov-fcard .d { position:relative; font-size:12.5px; color:#334155; margin-left:0; }
+.ep-ov-fcard.blue .d { color:#1d4ed8; }
+.ep-ov-fcard .d .sep { color:#94a3b8; margin:0 6px; }
+.ep-ov-wave { position:absolute; right:0; bottom:22px; width:46%; height:60px; opacity:.55; pointer-events:none; }
+.ep-ov-fcard.green .ep-ov-wave path { fill:#C7D8EA; } .ep-ov-fcard.green .ep-ov-wave .w2 { fill:#B3C9E1; }
+.ep-ov-fcard.blue .ep-ov-wave path { fill:#cfe0fb; } .ep-ov-fcard.blue .ep-ov-wave .w2 { fill:#bcd3f8; }
+.ep-ov-fcard.purple .ep-ov-wave path { fill:#e2d5fb; } .ep-ov-fcard.purple .ep-ov-wave .w2 { fill:#d3c0f8; }
+
+/* Work & Pay Overview: Quick Info hidden; panel + table headers (client reference) */
+@media (min-width:1101px){
+  .ep-layout:has(.ep-pane.active[data-pane="overview"]) > div:first-child > .ep-quick { display:none; }
+}
+.ep-pane[data-pane="overview"] .sum-panel { border-radius:16px; padding:0 20px 18px; overflow:hidden; box-shadow:0 2px 10px rgba(15,23,42,.05); }
+.ep-pane[data-pane="overview"] .prof-table-card { border-radius:16px; box-shadow:0 2px 10px rgba(15,23,42,.05); padding-bottom:8px; }
+.ep-pane[data-pane="overview"] .sum-head,
+.ep-pane[data-pane="overview"] .prof-table-head {
+  display:flex; align-items:center; gap:10px; margin:0 -20px 12px; padding:11px 18px;
+  background:linear-gradient(90deg,#E7EFF7,#F3F7FB); border-bottom:1px solid #D5E2EF;
+  font-size:15px; font-weight:700; color:#0f172a;
+}
+.ep-pane[data-pane="overview"] .prof-table-head { margin:0 0 10px; justify-content:flex-start; }
+.ep-pane[data-pane="overview"] .prof-table-title { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700; color:#0f172a; }
+.ep-pane[data-pane="overview"] .sum-head > i,
+.ep-pane[data-pane="overview"] .prof-table-title > i {
+  width:30px; height:30px; border-radius:8px; background:#003D6A; color:#fff !important;
+  display:inline-flex; align-items:center; justify-content:center; font-size:15px; margin:0 !important; flex-shrink:0;
+}
+.ep-pane[data-pane="overview"] .sum-head > a,
+.ep-pane[data-pane="overview"] .prof-table-head > a {
+  margin-left:auto; float:none !important; display:inline-flex; align-items:center; gap:4px;
+  font-size:12px !important; font-weight:600; color:#003D6A !important; background:#fff;
+  border:1px solid #B8CDE3 !important; border-radius:8px; padding:5px 12px; text-decoration:none; line-height:1.2;
+}
+.ep-pane[data-pane="overview"] .sum-head > a:hover,
+.ep-pane[data-pane="overview"] .prof-table-head > a:hover { background:#EFF6FF; }
+/* Column header row: light green band inside the card, Title Case */
+.ep-pane[data-pane="overview"] .prof-table-wrap { padding:0 12px; }
+.ep-pane[data-pane="overview"] .prof-table-wrap table { font-size:13.5px; }
+.ep-pane[data-pane="overview"] .prof-table-wrap thead,
+.ep-pane[data-pane="overview"] .prof-table-wrap thead tr { background:transparent !important; }
+.ep-pane[data-pane="overview"] .prof-table-wrap thead th {
+  background:#E7EFF7 !important; color:#0f172a !important; text-transform:none !important; letter-spacing:0 !important;
+  font-size:14px !important; font-weight:700 !important; padding:11px 14px !important; border:none !important; white-space:nowrap;
+}
+.ep-pane[data-pane="overview"] .prof-table-wrap thead th:first-child { border-radius:8px 0 0 8px; }
+.ep-pane[data-pane="overview"] .prof-table-wrap thead th:last-child { border-radius:0 8px 8px 0; }
+.ep-pane[data-pane="overview"] .prof-table-wrap tbody td { padding:10px 14px; color:#0f172a; border-color:#eef2f6; }
+.ep-pane[data-pane="overview"] .prof-table-wrap tbody td.text-muted { color:#0f172a !important; }
+.ep-pane[data-pane="overview"] .prof-table-wrap tbody tr:last-child td { border-bottom:none; }
+.ep-pane[data-pane="overview"] .prof-table-wrap tbody .badge { font-size:13px; font-weight:600; padding:5px 12px; border-radius:7px; }
+.ep-pane[data-pane="overview"] .prof-table-wrap tbody td.text-green { color:#0f172a !important; }
+.ep-empty-cell { text-align:center; padding:26px 10px 18px !important; color:#334155; font-size:14px; border:none !important; }
+.ep-empty-cell i { display:block; font-size:38px; color:#003D6A; opacity:.85; margin-bottom:6px; }
+.ep-pane[data-pane="overview"] .prof-table-wrap tbody tr:hover td.ep-empty-cell { background:transparent; }
+
+.ep-full-row { margin-bottom:2px; }
+.ep-full-row > .ep-row { background:#F5F7FA; }
+
+/* Documents table — clean, professional */
+.ep-docs-wide .table-responsive { border:1px solid #e8eef3; border-radius:12px; overflow:hidden; }
+.ep-docs { border-collapse:separate; border-spacing:0; font-size:13.5px; }
+.ep-docs thead th { background:#E7EFF7; color:#0f172a; text-transform:none; letter-spacing:0; font-size:13px; font-weight:700;
+  padding:12px 16px; border-bottom:1px solid #D5E2EF; white-space:nowrap; }
+.ep-docs thead th:nth-child(1) { width:44%; }
+.ep-docs thead th:nth-child(2) { width:24%; }
+.ep-docs thead th:nth-child(3) { width:16%; }
+.ep-docs tbody td { padding:13px 16px; border-bottom:1px solid #f1f4f7; background:#fff; transition:background .12s; }
+.ep-docs tbody tr:last-child td { border-bottom:none; }
+.ep-docs tbody tr:hover td { background:#F5F8FC; }
+.ep-docs .ep-doc-icon, .ep-docs .ep-doc-thumb { width:42px; height:42px; border-radius:10px; font-size:20px; }
+.ep-docs .ep-doc-thumb { border-color:#e5eaf0; }
+.ep-docs .d-flex.gap-2 { gap:12px !important; }
+.ep-docs .ep-doc-title { font-size:14px; font-weight:700; color:#0f172a; line-height:1.3; }
+.ep-docs .ep-doc-meta { font-size:12px; color:#64748b; margin-top:2px; }
+.ep-docs .ep-cat { font-size:12px; font-weight:600; padding:4px 11px; border-radius:999px; background:#EFF6FF; border-color:#C9DAEB; color:#003D6A; }
+.ep-doc-by { font-size:12px; color:#64748b; margin-top:2px; display:flex; align-items:center; gap:4px; }
+.ep-docs .ep-doc-actions { text-align:right; }
+.ep-docs .ep-doc-actions a, .ep-docs .ep-doc-actions button {
+  display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; margin-left:4px;
+  border-radius:9px; border:1px solid transparent; font-size:15px; transition:background .12s, color .12s, border-color .12s; }
+.ep-docs .ep-doc-actions [title="Open"] { background:#eff6ff; color:#2563eb; }
+.ep-docs .ep-doc-actions [title="Open"]:hover { background:#2563eb; color:#fff; border-color:#2563eb; }
+.ep-docs .ep-doc-actions [title="Download"] { background:#EFF6FF; color:#003D6A; }
+.ep-docs .ep-doc-actions [title="Download"]:hover { background:#003D6A; color:#fff; border-color:#003D6A; }
+.ep-docs .ep-doc-actions [title="Edit"], .ep-docs .ep-doc-actions [title="Change"] { background:#fffbeb; color:#b45309; }
+.ep-docs .ep-doc-actions [title="Edit"]:hover, .ep-docs .ep-doc-actions [title="Change"]:hover { background:#d97706; color:#fff; border-color:#d97706; }
+.ep-docs .ep-doc-actions [title="Delete"] { background:#fef2f2; color:#dc2626; }
+.ep-docs .ep-doc-actions [title="Delete"]:hover { background:#dc2626; color:#fff; border-color:#dc2626; }
+.ep-doc-filter { gap:8px; margin-bottom:14px; }
+.ep-doc-filter button { display:inline-flex; align-items:center; gap:7px; padding:6px 14px; font-size:12.5px; border-radius:999px; border-color:#e2e8f0; color:#334155; transition:all .12s; }
+.ep-doc-filter button:hover { border-color:#0B5A94; color:#003D6A; }
+.ep-doc-filter button .n { min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:#f1f5f9; color:#475569; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+.ep-doc-filter button.active { background:#003D6A; border-color:#003D6A; color:#fff; }
+.ep-doc-filter button.active .n { background:rgba(255,255,255,.25); color:#fff; }
+
+/* Documents: compact search + filter */
+.ep-doc-tools { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.ep-doc-search { position:relative; margin:0; }
+.ep-doc-search i { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:13px; pointer-events:none; }
+.ep-doc-search input { width:220px; height:34px; border:1px solid #dbe5ec; border-radius:999px; padding:0 14px 0 32px; font-size:13px; background:#fff; color:#0f172a; outline:none; transition:border-color .15s, box-shadow .15s, width .2s; }
+.ep-doc-search input:focus { border-color:#0B5A94; box-shadow:0 0 0 3px rgba(0,61,106,.12); width:260px; }
+.ep-doc-fbtn { position:relative; width:34px; height:34px; border-radius:50%; border:1px solid #dbe5ec; background:#fff; color:#003D6A; display:inline-flex; align-items:center; justify-content:center; font-size:15px; cursor:pointer; transition:all .15s; }
+.ep-doc-fbtn:hover, .ep-doc-fbtn[aria-expanded="true"] { border-color:#0B5A94; background:#EFF6FF; }
+.ep-doc-fbtn.on { background:#003D6A; border-color:#003D6A; color:#fff; }
+.ep-doc-fbtn .dot { position:absolute; top:3px; right:3px; width:8px; height:8px; border-radius:50%; background:#f59e0b; border:2px solid #fff; }
+.ep-doc-menu { min-width:250px; padding:6px; border-radius:12px; border:1px solid #e2e8f0; box-shadow:0 12px 30px rgba(15,23,42,.14); font-size:13px; }
+.ep-doc-menu-h { font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.4px; padding:6px 10px 4px; }
+.ep-doc-menu .dropdown-item { display:flex; align-items:center; justify-content:space-between; gap:10px; border-radius:8px; padding:7px 10px; color:#334155; }
+.ep-doc-menu .dropdown-item:hover { background:#EFF6FF; color:#003D6A; }
+.ep-doc-menu .dropdown-item.active, .ep-doc-menu .dropdown-item:active { background:#003D6A; color:#fff; }
+.ep-doc-menu .dropdown-item .n { min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:#f1f5f9; color:#475569; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+.ep-doc-menu .dropdown-item.active .n { background:rgba(255,255,255,.25); color:#fff; }
+.ep-docs .ep-doc-none td { text-align:center; color:#64748b; padding:22px; }
+@media (max-width:700px){ .ep-doc-search input, .ep-doc-search input:focus { width:150px; } }
+
+/* Documents card header: plain white */
+.ep-docs-wide > .ep-sec-head { background:#fff !important; }
+
+/* Documents tab: Quick Info rows spread down to the end of the card */
+@media (min-width:1101px){
+  .ep-layout:has(.ep-pane.active[data-pane="documents"]) .ep-quick { display:flex; flex-direction:column; }
+  .ep-layout:has(.ep-pane.active[data-pane="documents"]) .ep-quick-body { flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-around; }
+}
+
+/* Work & Pay Overview: history table headers plain white */
+.ep-pane[data-pane="overview"] .prof-table-head { background:#fff !important; border-bottom:none !important; }
+
+/* Work & Pay Overview: dates stay on one line */
+.ep-pane[data-pane="overview"] .prof-table-wrap td:first-child,
+.ep-pane[data-pane="overview"] .prof-table-wrap th:first-child { white-space:nowrap; width:1%; }
+
+/* Required Documents: compact action buttons */
+.ep-check .ac { gap:4px; }
+.ep-check-up { display:inline-flex; align-items:center; gap:5px; border:1px solid #B8CDE3; background:#fff; color:#003D6A; border-radius:6px; font-size:12px; font-weight:600; padding:3px 10px; cursor:pointer; }
+.ep-check-up:hover { background:#003D6A; color:#fff; border-color:#003D6A; }
+.ep-check-count { border:none; background:#eef2f6; color:#475569; border-radius:999px; font-size:11px; font-weight:700; padding:2px 8px; margin-right:2px; cursor:pointer; }
+.ep-check-count:hover { background:#DCE8F4; color:#003D6A; }
 </style>
 
-<!-- Breadcrumb -->
-<div class="prof-breadcrumb">
-  <a href="{{ url_for('employees') }}">← Employees</a>
-  &nbsp;/&nbsp;
-  <a href="{{ url_for('employees') }}#tab-team">Team</a>
-  &nbsp;/&nbsp;
-  {{ name or 'Employee Profile' }}
-</div>
+{# ── helpers ─────────────────────────────────────────────────────────────── #}
+{% macro fval(sec, key) -%}
+  {%- if key in emp_user_fields -%}{{ emp.get(key) or '' }}{%- else -%}{{ (details.get(sec) or {}).get(key) or '' }}{%- endif -%}
+{%- endmacro %}
 
-<!-- Header -->
-<div class="prof-header">
-  <div class="d-flex align-items-start gap-4 flex-wrap">
-    <div class="prof-avatar">{{ (name or 'U')[0]|upper }}</div>
-    <div class="flex-grow-1">
-      <div class="prof-name">{{ name or '—' }}</div>
-      <div class="prof-sub mb-2">{{ title or role|capitalize or '—' }}{% if dept %} &nbsp;·&nbsp; {{ dept }}{% endif %}</div>
-      <div class="d-flex flex-wrap gap-3">
-        {% if emp_id %}
-        <span class="prof-meta"><i class="bi bi-person-badge"></i> {{ emp_id }}</span>
-        {% endif %}
-        {% if hire_date %}
-        <span class="prof-meta"><i class="bi bi-calendar3"></i> Joined {{ hire_date | format_date }}</span>
-        {% endif %}
-        {% if tenure_label %}
-        <span class="prof-meta"><i class="bi bi-clock-history"></i> Tenure {{ tenure_label }}</span>
-        {% endif %}
-        {% if email %}
-        <span class="prof-meta"><i class="bi bi-envelope"></i>
-          <a href="mailto:{{ email }}" class="text-muted" style="text-decoration:none;">{{ email }}</a>
-        </span>
-        {% endif %}
-        {% if phone %}
-        <span class="prof-meta"><i class="bi bi-phone"></i>
-          <a href="tel:{{ phone }}" class="text-muted" style="text-decoration:none;">{{ phone }}</a>
-        </span>
-        {% endif %}
+{% macro ic(key) -%}
+{%- set m = {
+  'full_name':'bi-person', 'dob':'bi-calendar3', 'gender':'bi-gender-ambiguous', 'marital_status':'bi-suit-heart',
+  'nationality':'bi-flag', 'blood_group':'bi-droplet', 'national_id':'bi-person-vcard', 'passport_number':'bi-passport',
+  'passport_expiry':'bi-calendar-x', 'tax_id':'bi-receipt',
+  'work_email':'bi-envelope', 'phone':'bi-phone', 'alt_phone':'bi-telephone', 'personal_email':'bi-envelope-at',
+  'present_address':'bi-geo-alt', 'permanent_address':'bi-house',
+  'emp_id':'bi-hash', 'title':'bi-grid-3x3-gap', 'department':'bi-layers', 'employment_type':'bi-people',
+  'hire_date':'bi-calendar-check', 'reporting_manager':'bi-person-badge', 'work_location':'bi-pin-map',
+  'work_shift':'bi-clock', 'probation_end':'bi-hourglass-split', 'confirmation_date':'bi-patch-check', 'job_level':'bi-bar-chart-steps', 'work_mode':'bi-laptop', 'status':'bi-activity',
+  'father_name':'bi-person', 'mother_name':'bi-person', 'spouse_name':'bi-people', 'children':'bi-people-fill',
+  'emergency_name':'bi-shield-plus', 'emergency_relation':'bi-diagram-2', 'emergency_phone':'bi-telephone',
+  'emergency_alt_phone':'bi-telephone-plus', 'emergency_address':'bi-house',
+  'bank_name':'bi-bank', 'account_name':'bi-person', 'account_number':'bi-credit-card', 'account_type':'bi-wallet2',
+  'branch':'bi-building', 'routing_number':'bi-signpost', 'swift_code':'bi-globe', 'mobile_banking':'bi-phone',
+  'payment_method':'bi-cash-coin', 'mfs_provider':'bi-phone-vibrate', 'mfs_account_name':'bi-person',
+  'mfs_number':'bi-phone', 'mfs_account_type':'bi-shop',
+  'qualification':'bi-mortarboard', 'institution':'bi-bank2', 'experience':'bi-briefcase',
+  'joining':'bi-calendar3', 'tenure':'bi-hourglass-split', 'email':'bi-envelope',
+  'role':'bi-shield-lock', 'created':'bi-calendar-plus', 'terminated':'bi-calendar-x', 'reason':'bi-chat-left-text'
+} -%}
+<i class="bi {{ m.get(key, 'bi-dot') }} ri"></i>
+{%- endmacro %}
+
+{% macro view_rows(sec, fields) -%}
+  {% for key, label, ftype, opts in fields %}
+  {% set v = fval(sec, key) %}
+  <div class="ep-row">
+    {{ ic(key) }}<span class="lbl">{{ label }}</span><span class="sep">:</span>
+    <span class="val{{ ' empty' if not v }}" data-key="{{ key }}" data-type="{{ 'account' if key == 'account_number' else ftype }}">
+    {%- if not v %}—
+    {%- elif ftype == 'date' %}{{ v | format_date }}
+    {%- elif ftype == 'email' %}<a href="mailto:{{ v }}" style="color:#0f172a;">{{ v }}</a>
+    {%- elif ftype == 'tel' %}<a href="tel:{{ v }}" style="color:#0f172a;">{{ v }}</a>
+    {%- elif key == 'account_number' %}<span class="ep-masked" data-full="{{ v }}">•••• {{ v[-4:] }}</span><button type="button" class="ep-mask-btn no-print" onclick="epToggleMask(this)" title="Show / hide"><i class="bi bi-eye"></i></button>
+    {%- else %}{{ v }}{% endif -%}
+    </span>
+  </div>
+  {% endfor %}
+{%- endmacro %}
+
+{% macro form_fields(sec, fields) -%}
+  {% for key, label, ftype, opts in fields %}
+  {% set v = fval(sec, key) %}
+  <div class="{{ 'full' if ftype == 'textarea' or key in ('account_name', 'mfs_account_name') else '' }}">
+    <label>{{ label }}</label>
+    {% if ftype == 'select' %}
+    <select class="form-select form-select-sm" name="{{ key }}">
+      <option value="">— Select —</option>
+      {% for o in opts.split(',') %}<option value="{{ o }}" {% if v == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+      {% if v and v not in opts.split(',') %}<option value="{{ v }}" selected>{{ v }}</option>{% endif %}
+    </select>
+    {% elif ftype == 'combo' %}
+    <div class="ep-combo-wrap">
+      <input class="form-control form-control-sm ep-combo" name="{{ key }}" value="{{ v }}" maxlength="80"
+             placeholder="Choose or type a {{ label|lower }}" autocomplete="off" role="combobox" aria-expanded="false">
+      <ul class="ep-combo-list" role="listbox" hidden>{% for o in opts.split(',') %}<li role="option" data-v="{{ o }}">{{ o }}</li>{% endfor %}</ul>
+    </div>
+    {% elif ftype == 'textarea' %}
+    <textarea class="form-control form-control-sm" name="{{ key }}" rows="2">{{ v }}</textarea>
+    {% else %}
+    <input class="form-control form-control-sm" name="{{ key }}" type="{{ 'number' if ftype == 'number' else ftype }}" value="{{ v }}" {% if ftype == 'number' %}min="0" step="1"{% endif %}>
+    {% endif %}
+  </div>
+  {% endfor %}
+{%- endmacro %}
+
+{% macro section_card(sec, title, icon, fields, note='') -%}
+<div class="ep-section" data-section="{{ sec }}">
+  <div class="ep-sec-head">
+    <span class="ep-sec-icon"><i class="bi {{ icon }}"></i></span>
+    <span class="ep-sec-title">{{ title }}{% if note %} <span class="ep-sec-note">· {{ note }}</span>{% endif %}</span>
+    {% if can_edit.get(sec) %}<button type="button" class="ep-edit-btn no-print" onclick="epEdit(this)"><i class="bi bi-pencil-square"></i> Edit</button>{% endif %}
+  </div>
+  <div class="ep-sec-body">
+    {% set _fullk = ['account_name', 'mfs_account_name'] %}
+    {% set _full = fields | selectattr(0, 'in', _fullk) | list %}
+    {% set _rest = fields | rejectattr(0, 'in', _fullk) | list %}
+    <div class="ep-view">
+      {% if _full %}<div class="ep-grid one ep-full-row">{{ view_rows(sec, _full) }}</div>{% endif %}
+      <div class="ep-grid">{{ view_rows(sec, _rest) }}</div>
+    </div>
+    {% if can_edit.get(sec) %}
+    <form class="ep-form" onsubmit="return epSave(event, '{{ sec }}')">
+      <div class="ep-fgrid">{{ form_fields(sec, _full + _rest) }}</div>
+      <div class="ep-form-actions">
+        <span class="ep-msg"></span>
+        <button type="button" class="btn-ep-outline" onclick="epCancel(this)">Cancel</button>
+        <button type="submit" class="btn-ep"><i class="bi bi-check2"></i> Save</button>
       </div>
-    </div>
-    <div class="d-flex gap-2 align-items-center flex-wrap">
-      {% if is_admin %}
-      <span class="badge status-{{ (emp.get('employee_status','Active'))|lower }}">{{ emp.get('employee_status','Active') }}</span>
-      {% endif %}
-      {% if is_admin %}
-      {% if emp.get('employee_status') != 'Terminated' %}
-      <button class="btn btn-sm btn-outline-danger"
-              onclick="openTerminateModal('{{ uid }}','{{ name }}')">
-        <i class="bi bi-person-x me-1"></i>Terminate
-      </button>
-      {% else %}
-      <button class="btn btn-sm btn-outline-success"
-              onclick="reactivateEmployee('{{ uid }}','{{ name }}')">
-        <i class="bi bi-person-check me-1"></i>Reactivate
-      </button>
-      {% endif %}
-      {% endif %}
-      <a href="{{ url_for('employee_profile_pdf', uid=uid) }}" target="_blank"
-         class="btn btn-sm btn-outline-secondary" title="Opens a print-ready PDF in a new tab">
-        <i class="bi bi-printer me-1"></i>Export PDF
-      </a>
-    </div>
+    </form>
+    {% endif %}
   </div>
 </div>
+{%- endmacro %}
 
-<!-- KPI strip — each card links to its detail page -->
-<div class="kpi-strip">
-  <a class="kpi-card" href="{{ url_for('employees') }}">
-    <div class="kpi-label">Tenure</div>
-    <div class="kpi-value">{{ tenure_label or '—' }}</div>
-    {% if hire_date %}<div class="kpi-sub">Since {{ hire_date | format_date }}</div>{% endif %}
-  </a>
-  <a class="kpi-card" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}">
-    <div class="kpi-label">Total Salary</div>
-    <div class="kpi-value text-green">{{ currency_symbol }}{{ '{:,.0f}'.format(total_salary_paid) }}</div>
-    <div class="kpi-sub">All time paid</div>
-  </a>
-  <a class="kpi-card" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}">
-    <div class="kpi-label">Total Benefits</div>
-    <div class="kpi-value">{{ currency_symbol }}{{ '{:,.0f}'.format(total_benefits) }}</div>
-    <div class="kpi-sub">Medical &amp; allowances</div>
-  </a>
-  <a class="kpi-card" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}#advances">
-    <div class="kpi-label">Total Advance</div>
-    <div class="kpi-value">{{ currency_symbol }}{{ '{:,.0f}'.format(total_advance) }}</div>
-    <div class="kpi-sub">Advances given</div>
-  </a>
-  <a class="kpi-card" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}#advances">
-    <div class="kpi-label">Outstanding</div>
-    <div class="kpi-value {% if advance_balance > 0 %}text-amber{% endif %}">
-      {{ currency_symbol }}{{ '{:,.0f}'.format(advance_balance) }}
+{% macro lfield(c, l, t, opts, v) -%}
+<div class="{{ 'full' if t == 'textarea' else '' }}">
+  <label>{{ l }}</label>
+  {% if t == 'select' %}
+  <select class="form-select form-select-sm" data-col="{{ c }}">
+    <option value="">— Select —</option>
+    {% for o in opts %}<option value="{{ o }}" {% if v == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+    {% if v and v not in opts %}<option value="{{ v }}" selected>{{ v }}</option>{% endif %}
+  </select>
+  {% elif t == 'combo' %}
+  <div class="ep-combo-wrap">
+    <input class="form-control form-control-sm ep-combo" data-col="{{ c }}" value="{{ v }}" maxlength="120" placeholder="Choose or type" autocomplete="off">
+    <ul class="ep-combo-list" hidden>{% for g, vals in opts.items() %}{% for o in vals %}<li data-v="{{ o }}" data-group="{{ g }}">{{ o }}</li>{% endfor %}{% endfor %}</ul>
+  </div>
+  {% elif t == 'year' %}
+  <input class="form-control form-control-sm" data-col="{{ c }}" type="number" min="1950" max="2100" step="1" placeholder="e.g. 2018" value="{{ v }}">
+  {% elif t == 'textarea' %}
+  <textarea class="form-control form-control-sm" data-col="{{ c }}" rows="2">{{ v }}</textarea>
+  {% else %}
+  {% set _ph = {'country':'e.g. Bangladesh, USA', 'degree':'e.g. SSC, HSC, BSc', 'major':'e.g. Science, Civil',
+                 'institution':'School / college / university', 'board':'e.g. Dhaka Board, Texas', 'result_type':'e.g. GPA, CGPA, Division',
+                 'result':'e.g. 5.00, 3.72, First Class', 'company':'Company name', 'position':'e.g. Site Engineer', 'location':'e.g. Dhaka, Houston TX'} %}
+  <input class="form-control form-control-sm" data-col="{{ c }}" type="{{ 'date' if t == 'date' else 'text' }}" value="{{ v }}" placeholder="{{ _ph.get(c, '') if t != 'date' else '' }}" maxlength="200">
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro lcard(sec, cols, r) -%}
+<div class="ep-lcard">
+  <button type="button" class="ep-lcard-del" onclick="this.closest('.ep-lcard').remove()" title="Remove this entry"><i class="bi bi-trash3"></i></button>
+  <div class="ep-fgrid ep-lgrid">
+    {% for c, l, t, opts in cols %}{{ lfield(c, l, t, opts, (r.get(c) or '') if r else '') }}{% endfor %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro list_card(sec, title, icon) -%}
+{% set cols = detail_lists[sec] %}
+{% set rows = details.get(sec) or [] %}
+<div class="ep-section" data-section="{{ sec }}">
+  <div class="ep-sec-head">
+    <span class="ep-sec-icon"><i class="bi {{ icon }}"></i></span>
+    <span class="ep-sec-title">{{ title }}</span>
+    {% if can_edit.get(sec) %}<button type="button" class="ep-edit-btn no-print" onclick="epEdit(this)"><i class="bi bi-pencil-square"></i> {{ 'Edit' if rows else 'Add' }}</button>{% endif %}
+  </div>
+  <div class="ep-sec-body" style="padding:0;">
+    <div class="ep-view table-responsive">
+      <div class="ep-lview" data-kind="{{ sec }}" data-rows='{{ rows | tojson | forceescape }}'></div>
     </div>
-    <div class="kpi-sub">Advance balance</div>
-  </a>
-  <a class="kpi-card" href="{{ url_for('projects') }}">
-    <div class="kpi-label">Projects</div>
-    <div class="kpi-value">{{ projects_worked }}</div>
-    <div class="kpi-sub">Worked on</div>
-  </a>
-  <a class="kpi-card" href="{{ url_for('timesheets') }}">
-    <div class="kpi-label">Total Hours</div>
-    <div class="kpi-value">{{ '{:,.0f}'.format(total_hours) }}</div>
-    <div class="kpi-sub">All time logged</div>
-  </a>
-  <a class="kpi-card" href="{{ url_for('employees') }}#tab-time-off">
-    <div class="kpi-label">Leave Taken</div>
-    <div class="kpi-value">{{ leave_taken_days }}</div>
-    <div class="kpi-sub">Days this year</div>
-  </a>
+    {% if can_edit.get(sec) %}
+    <form class="ep-form" style="padding:14px 16px;" onsubmit="return epSaveList(event, '{{ sec }}')">
+      <div class="ep-lrows">
+        {% for r in rows %}{{ lcard(sec, cols, r) }}{% endfor %}
+      </div>
+      <template class="ep-lrow-tpl">{{ lcard(sec, cols, none) }}</template>
+      <button type="button" class="btn-ep-outline" onclick="epAddRow(this)"><i class="bi bi-plus-lg"></i> Add {{ 'education' if sec == 'education' else 'experience' }}</button>
+      <div class="ep-form-actions">
+        <span class="ep-msg"></span>
+        <button type="button" class="btn-ep-outline" onclick="epCancel(this)">Cancel</button>
+        <button type="submit" class="btn-ep"><i class="bi bi-check2"></i> Save</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% set _status = emp.get('employee_status', 'Active') or 'Active' %}
+{% set _fam = details.get('family') or {} %}
+{% set _empd = details.get('employment') or {} %}
+{% set _edu_rows = (details.get('education') or []) | selectattr('degree') | list %}
+{% set _top_edu = (_edu_rows | sort(attribute='year') | last) if _edu_rows else {} %}
+
+<!-- Breadcrumb -->
+<div class="ep-crumb no-print">
+  <a href="{{ url_for('dashboard') }}">Home</a><i class="bi bi-chevron-right"></i>
+  <a href="{{ url_for('employees') }}#tab-team">Employees</a><i class="bi bi-chevron-right"></i>
+  <span data-bind="full_name">{{ name or 'Employee Profile' }}</span>
+</div>
+
+<div class="ep-layout">
+
+  <!-- ═══ Left: profile card + quick info ═══ -->
+  <div>
+    <div class="ep-card ep-profile">
+      <div class="ep-photo-wrap">
+        <span class="ep-badge {{ 'off' if _status == 'Terminated' else '' }}"><span class="dot"></span>{{ _status }}</span>
+        {% if photo_version %}
+        <img src="{{ url_for('employee_photo', uid=uid) }}?v={{ photo_version }}" alt="{{ name }}">
+        {% else %}
+        <div class="ep-initials">{{ (name or 'U')[0]|upper }}</div>
+        {% endif %}
+        {% if can_edit.get('personal') %}
+        <button type="button" class="ep-photo-btn no-print" title="{{ 'Change photo' if photo_version else 'Upload photo' }}" onclick="document.getElementById('epPhotoInput').click()"><i class="bi bi-camera-fill"></i></button>
+        {% if photo_version %}<button type="button" class="ep-photo-del no-print" onclick="epDeletePhoto()" title="Remove photo"><i class="bi bi-trash3"></i></button>{% endif %}
+        <input type="file" id="epPhotoInput" accept="image/*" hidden onchange="epUploadPhoto(this)">
+        {% endif %}
+      </div>
+      <div class="ep-name" data-bind="full_name">{{ name or '—' }}</div>
+      <div class="ep-empid" data-bind="emp_id">{{ emp_id }}</div>
+      <div class="ep-desig" data-bind="title">{{ title or role|capitalize or '—' }}</div>
+      <div><span class="ep-dept" data-bind="department">{{ dept }}</span></div>
+      {% if can_edit.get('personal') %}
+      <button type="button" class="btn-ep ep-edit-profile no-print" onclick="epOpenTab('personal', true)"><i class="bi bi-pencil-fill"></i> Edit Profile</button>
+      {% endif %}
+    </div>
+
+    <div class="ep-card ep-quick">
+      <div class="ep-quick-head"><span class="qi"><i class="bi bi-info-lg"></i></span>Quick Info</div>
+      <div class="ep-quick-body">
+        <div class="ep-qrow">{{ ic('joining') }}<span class="k">Joining Date</span><span class="v">{{ (joined_date | format_date) if joined_date else '—' }}</span></div>
+        <div class="ep-qrow">{{ ic('tenure') }}<span class="k">Tenure</span><span class="v">{{ tenure_long or '—' }}</span></div>
+        <div class="ep-qrow">{{ ic('email') }}<span class="k">Email</span><span class="v">{% if email %}<a href="mailto:{{ email }}">{{ email }}</a>{% else %}—{% endif %}</span></div>
+        <div class="ep-qrow">{{ ic('phone') }}<span class="k">Phone</span><span class="v" data-bind="phone">{{ phone or '—' }}</span></div>
+        <div class="ep-qrow">{{ ic('status') }}<span class="k">Status</span><span class="v"><span class="ep-pill {{ 'red' if _status == 'Terminated' else '' }}">{{ _status }}</span></span></div>
+        {% if terminated_at %}<div class="ep-qrow">{{ ic('probation_end') }}<span class="k" style="color:#b91c1c;">Terminated</span><span class="v">{{ terminated_at | format_date }}{% if termination_reason %} · {{ termination_reason }}{% endif %}</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Right: tabs ═══ -->
+  <div>
+    <div class="ep-tabs no-print">
+      <div class="ep-tab" data-tab="personal"><i class="bi bi-person-fill"></i>Personal Information</div>
+      <div class="ep-tab" data-tab="employment"><i class="bi bi-briefcase-fill"></i>Employment</div>
+      <div class="ep-tab" data-tab="family"><i class="bi bi-people-fill"></i>Family &amp; Emergency</div>
+      <div class="ep-tab" data-tab="education"><i class="bi bi-mortarboard-fill"></i>Education &amp; Experience</div>
+      <div class="ep-tab" data-tab="banking"><i class="bi bi-bank"></i>Banking</div>
+      {% set _pics = [] %}
+      {% if photo_version %}{% set _ = _pics.append({'cat': 'Profile Photograph', 'title': 'Profile Photograph', 'file': 'profile_photo.jpg', 'url': url_for('employee_photo', uid=uid) ~ '?v=' ~ photo_version, 'ts': photo_version|string, 'by': details.get('photo_by') or ''}) %}{% endif %}
+      {% if signature_version %}{% set _ = _pics.append({'cat': 'Digital Signature', 'title': 'Digital Signature', 'file': 'digital_signature.png', 'url': url_for('employee_signature', uid=uid) ~ '?v=' ~ signature_version, 'ts': signature_version|string, 'by': details.get('signature_by') or ''}) %}{% endif %}
+      {% set _ndocs = documents|length + _pics|length %}
+      <div class="ep-tab" data-tab="documents"><i class="bi bi-file-earmark-text-fill"></i>Documents{% if _ndocs %} ({{ _ndocs }}){% endif %}</div>
+      <div class="ep-tab" data-tab="overview"><i class="bi bi-coin"></i>Work &amp; Pay Overview</div>
+    </div>
+
+    <!-- Personal -->
+    <div class="ep-pane" data-pane="personal">
+      <div class="ep-section" data-section="personal">
+        <div class="ep-sec-head">
+          <span class="ep-sec-icon"><i class="bi bi-person-vcard"></i></span>
+          <span class="ep-sec-title">Personal Information</span>
+          {% if is_admin %}
+            {% if _status != 'Terminated' %}
+          <button type="button" class="ep-term-btn no-print" onclick="openTerminateModal('{{ uid }}','{{ name }}')" title="Terminate this employee"><i class="bi bi-person-x"></i> Terminate</button>
+            {% else %}
+          <button type="button" class="ep-term-btn reactivate no-print" onclick="reactivateEmployee('{{ uid }}','{{ name }}')" title="Reactivate this employee"><i class="bi bi-person-check"></i> Reactivate</button>
+            {% endif %}
+          {% endif %}
+        </div>
+        <div class="ep-sec-body">
+          <div class="ep-view ep-with-sign">
+            <div class="ep-grid">
+              <div class="ep-row">{{ ic('full_name') }}<span class="lbl">Full Name</span><span class="sep">:</span><span class="val" data-key="full_name">{{ name or '—' }}</span></div>
+              {{ view_rows('personal', detail_sections['personal']) }}
+            </div>
+            <div class="ep-sign">
+              <div class="ep-sign-title"><i class="bi bi-pen"></i> Signature</div>
+              <div class="ep-sign-box" id="epSignBox">
+                {% if signature_version %}
+                <img src="{{ url_for('employee_signature', uid=uid) }}?v={{ signature_version }}" alt="Signature of {{ name }}">
+                {% else %}
+                <span class="ep-sign-empty">No signature added</span>
+                {% endif %}
+              </div>
+              {% if can_edit.get('personal') %}
+              <div class="ep-sign-actions no-print">
+                <button type="button" onclick="epOpenSignPad()" title="Draw signature"><i class="bi bi-vector-pen"></i> Draw</button>
+                <button type="button" onclick="document.getElementById('epSignInput').click()" title="Upload a photo or scan of the signature"><i class="bi bi-upload"></i> Upload</button>
+                <button type="button" class="del" id="epSignDel" onclick="epDeleteSign()" title="Remove signature" {% if not signature_version %}hidden{% endif %}><i class="bi bi-trash3"></i></button>
+                <input type="file" id="epSignInput" accept="image/*" hidden onchange="epUploadSign(this.files[0]); this.value='';">
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% if can_edit.get('personal') %}
+          <form class="ep-form" onsubmit="return epSave(event, 'personal')">
+            <div class="ep-fgrid">
+              <div>
+                <label>Full Name</label>
+                {% if is_admin %}
+                <input class="form-control form-control-sm" name="full_name" value="{{ name }}" required maxlength="120">
+                {% else %}
+                <input class="form-control form-control-sm" value="{{ name }}" disabled>
+                {% endif %}
+              </div>
+              {{ form_fields('personal', detail_sections['personal']) }}
+            </div>
+            <div class="ep-hint"><i class="bi bi-info-circle"></i> {% if is_admin %}Changing the name also updates it on this employee's timesheets, expenses, salaries and other records. {% else %}Your name can be changed by an admin. {% endif %}The login email is changed from Settings → Users.</div>
+            <div class="ep-form-actions">
+              <span class="ep-msg"></span>
+              <button type="button" class="btn-ep-outline" onclick="epCancel(this)">Cancel</button>
+              <button type="submit" class="btn-ep"><i class="bi bi-check2"></i> Save</button>
+            </div>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ep-section ep-contact" data-section="contact">
+        <div class="ep-sec-head">
+          <span class="ep-sec-icon"><i class="bi bi-geo-alt-fill"></i></span>
+          <span class="ep-sec-title">Contact &amp; Address</span>
+          {% if can_edit.get('contact') %}<button type="button" class="ep-edit-btn no-print" onclick="epEdit(this)"><i class="bi bi-pencil-square"></i> Edit</button>{% endif %}
+        </div>
+        <div class="ep-sec-body">
+          <div class="ep-view">
+            <div class="ep-grid">
+              <div class="ep-row">{{ ic('work_email') }}<span class="lbl">Work Email</span><span class="sep">:</span><span class="val">{% if email %}<a href="mailto:{{ email }}" style="color:#0f172a;">{{ email }}</a>{% else %}—{% endif %}</span></div>
+              {{ view_rows('contact', detail_sections['contact']) }}
+            </div>
+          </div>
+          {% if can_edit.get('contact') %}
+          <form class="ep-form" onsubmit="return epSave(event, 'contact')">
+            <div class="ep-fgrid">
+              <div>
+                <label>Work Email <i class="bi bi-lock-fill" style="color:#94a3b8;font-size:11px;" title="Login email - changed from Settings → Users"></i></label>
+                <input class="form-control form-control-sm" value="{{ email }}" disabled title="Login email - changed from Settings → Users">
+              </div>
+              {{ form_fields('contact', detail_sections['contact']) }}
+            </div>
+            <div class="ep-form-actions">
+              <span class="ep-msg"></span>
+              <button type="button" class="btn-ep-outline" onclick="epCancel(this)">Cancel</button>
+              <button type="submit" class="btn-ep"><i class="bi bi-check2"></i> Save</button>
+            </div>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Employment -->
+    <div class="ep-pane" data-pane="employment">
+      {{ section_card('employment', 'Employment Information', 'bi-briefcase-fill', detail_sections['employment'], '' if can_edit.get('employment') else 'managed by admin') }}
+      <div class="ep-section">
+        <div class="ep-sec-head">
+          <span class="ep-sec-icon"><i class="bi bi-shield-check"></i></span>
+          <span class="ep-sec-title">Account &amp; Status</span>
+        </div>
+        <div class="ep-sec-body">
+          <div class="ep-grid">
+            <div class="ep-row">{{ ic('status') }}<span class="lbl">Status</span><span class="sep">:</span><span class="val" style="color:{{ '#b91c1c' if _status == 'Terminated' else '#15803d' }};">{{ _status }}</span></div>
+            <div class="ep-row">{{ ic('role') }}<span class="lbl">System Role</span><span class="sep">:</span><span class="val">{{ role|capitalize or '—' }}</span></div>
+            <div class="ep-row">{{ ic('email') }}<span class="lbl">Login Email</span><span class="sep">:</span><span class="val">{{ email or '—' }}</span></div>
+            <div class="ep-row">{{ ic('tenure') }}<span class="lbl">Tenure</span><span class="sep">:</span><span class="val">{{ tenure_long or tenure_label or '—' }}</span></div>
+            <div class="ep-row">{{ ic('created') }}<span class="lbl">Profile Created</span><span class="sep">:</span><span class="val">{{ (account_created | format_date) if account_created else '—' }}</span></div>
+            {% if terminated_at %}
+            <div class="ep-row">{{ ic('terminated') }}<span class="lbl">Terminated On</span><span class="sep">:</span><span class="val">{{ terminated_at | format_date }}</span></div>
+            <div class="ep-row">{{ ic('reason') }}<span class="lbl">Reason</span><span class="sep">:</span><span class="val">{{ termination_reason or '—' }}</span></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Family -->
+    <div class="ep-pane" data-pane="family">
+      {{ section_card('family', 'Family & Emergency Contact', 'bi-people-fill', detail_sections['family']) }}
+    </div>
+
+    <!-- Education & Experience -->
+    <div class="ep-pane" data-pane="education">
+      {{ list_card('education', 'Education', 'bi-mortarboard-fill') }}
+      {{ list_card('experience', 'Work Experience', 'bi-building') }}
+    </div>
+
+    <!-- Banking -->
+    <div class="ep-pane" data-pane="banking">
+      <div class="ep-salary-strip">
+        <div class="ep-stat" title="{{ ('Paid on ' ~ (last_salary_date | format_date)) if last_salary_date else 'No salary payment yet' }}"><div class="k">Last Salary Payment</div><div class="v">{{ currency_symbol }}{{ '{:,.2f}'.format(last_salary_payment or 0) }}</div></div>
+        <div class="ep-stat"><div class="k">Pay Type</div><div class="v" style="font-size:15px;">{{ last_salary_type or salary_type or '—' }}</div></div>
+        <div class="ep-stat"><div class="k">Total Salary Paid</div><div class="v" style="color:#0B5A94;">{{ currency_symbol }}{{ '{:,.0f}'.format(total_salary_paid) }}</div></div>
+        <div class="ep-stat"><div class="k">Commission Rate</div><div class="v">{{ commission_rate }}%</div></div>
+      </div>
+      {{ section_card('banking', 'Bank Information', 'bi-bank2', detail_sections['banking']) }}
+      {{ section_card('digital_payment', 'Digital Payment Information', 'bi-phone-fill', detail_sections['digital_payment']) }}
+      <div class="ep-hint"><i class="bi bi-lock-fill"></i> Bank and payment details are visible only to admins, accountants and the employee.</div>
+    </div>
+
+    <!-- Documents -->
+    <div class="ep-pane" data-pane="documents">
+    {% if can_edit.get('documents') %}<input type="file" id="epDocSignInput" accept="image/*" hidden onchange="epDocUploadSign(this)">{% endif %}
+      {% set _req = doc_required | reject('in', doc_optional) | list %}
+      {% set _done = _req | select('in', doc_have) | list %}
+      <div class="ep-section ep-checklist">
+        <div class="ep-sec-head">
+          <span class="ep-sec-icon"><i class="bi bi-list-check"></i></span>
+          <span class="ep-sec-title">Required Documents <span class="ep-sec-note">· {{ _done|length }} of {{ _req|length }} uploaded</span></span>
+          <div class="ep-progress" title="{{ _done|length }} of {{ _req|length }}"><span style="width:{{ (100 * _done|length / (_req|length or 1)) | round | int }}%"></span></div>
+        </div>
+        <div class="ep-sec-body">
+          <div class="ep-check-grid">
+            {% for c in doc_required %}
+            {% set _n = doc_have.get(c, 0) %}
+            <div class="ep-check {{ 'ok' if _n else ('opt' if c in doc_optional else 'missing') }}">
+              <span class="st"><i class="bi {{ 'bi-check-circle-fill' if _n else ('bi-dash-circle' if c in doc_optional else 'bi-x-circle') }}"></i></span>
+              <span class="nm">{{ c }}{% if c in doc_optional %} <span class="ep-opt">Optional</span>{% endif %}</span>
+              <span class="ac no-print">
+                {% set _d = documents | selectattr('category', 'equalto', c) | first %}
+                {% if c == 'Profile Photograph' %}{% set _vu = url_for('employee_photo', uid=uid) ~ '?v=' ~ photo_version %}
+                {% elif c == 'Digital Signature' %}{% set _vu = url_for('employee_signature', uid=uid) ~ '?v=' ~ signature_version %}
+                {% elif _d %}{% set _vu = url_for('employee_document_file', uid=uid, doc_id=_d.id) ~ '?x=1' %}
+                {% else %}{% set _vu = '' %}{% endif %}
+                {% if _n and _vu %}
+                  {% if _n > 1 %}<button type="button" class="ep-check-count" onclick="epShowDocs({{ c | tojson | forceescape }})" title="Show all {{ _n }} files">{{ _n }} files</button>{% endif %}
+                  <a class="btn btn-xs btn-outline-primary" href="{{ _vu }}" target="_blank" title="View"><i class="bi bi-eye"></i></a>
+                  <a class="btn btn-xs btn-outline-teal" href="{{ _vu }}&download=1" title="Download"><i class="bi bi-download"></i></a>
+                {% elif can_edit.get('documents') %}
+                  {% if c == 'Profile Photograph' %}<button type="button" class="ep-check-up" onclick="document.getElementById('epPhotoInput').click()"><i class="bi bi-upload"></i> Upload</button>
+                  {% elif c == 'Digital Signature' %}<button type="button" class="ep-check-up" onclick="document.getElementById('epDocSignInput').click()"><i class="bi bi-upload"></i> Upload</button>
+                  {% else %}<button type="button" class="ep-check-up" onclick="epPickDoc({{ c | tojson | forceescape }})"><i class="bi bi-upload"></i> Upload</button>{% endif %}
+                {% endif %}
+              </span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="ep-section">
+        <div class="ep-sec-head">
+          <span class="ep-sec-icon"><i class="bi bi-cloud-arrow-up-fill"></i></span>
+          <span class="ep-sec-title">Upload Document</span>
+        </div>
+        <div class="ep-sec-body">
+          {% if can_edit.get('documents') %}
+          <form class="ep-upload mb-3 no-print" id="epDocForm" onsubmit="return epUploadDoc(event)">
+            <div class="ep-fgrid" style="grid-template-columns:1.4fr 1fr;">
+              <div><label>Document Title</label><input class="form-control form-control-sm" name="title" id="epDocTitle" placeholder="e.g. Signed appointment letter"></div>
+              <div><label>Category</label>
+                <select class="form-select form-select-sm" name="category" id="epDocCat">
+                  {% for g, cats in doc_groups %}<optgroup label="{{ g }}">{% for c in cats %}<option value="{{ c }}" {% if c == 'CV / Resume' %}selected{% endif %}>{{ c }}</option>{% endfor %}</optgroup>{% endfor %}
+                </select></div>
+              <div><label>File <span style="font-weight:400;color:#94a3b8;">(PDF, image, Word or Excel · max {{ doc_max_mb }} MB)</span></label>
+                <input class="form-control form-control-sm" type="file" name="file" id="epDocFile" required accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.heic,.doc,.docx,.xls,.xlsx,.csv"></div>
+              <div><label>Notes <span style="font-weight:400;color:#94a3b8;">(optional)</span></label><input class="form-control form-control-sm" name="notes"></div>
+            </div>
+            <div class="ep-form-actions" style="border:none;padding-top:4px;margin-top:10px;">
+              <span class="ep-msg"></span>
+              <button type="button" class="btn-ep-outline" onclick="epCancelDoc()">Cancel</button>
+              <button type="submit" class="btn-ep"><i class="bi bi-cloud-arrow-up-fill"></i> Upload Document</button>
+            </div>
+          </form>
+          {% endif %}
+
+          {% if not can_edit.get('documents') %}<div class="text-muted" style="font-size:13px;">The uploaded files are listed below.</div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Work & Pay Overview (the original 360° profile view) -->
+    <div class="ep-pane" data-pane="overview">
+
+<!-- Employee Overview tiles — each links to its detail page -->
+<div class="ep-ov-card">
+  <div class="ep-ov-head"><span class="ep-ov-hicon"><i class="bi bi-bar-chart-fill"></i></span>Employee Overview</div>
+  <div class="ep-ov-tiles">
+    <a class="ep-ov-tile" href="{{ url_for('employees') }}" title="{% if joined_date %}{{ 'Joined' if terminated_at else 'Since' }} {{ joined_date | format_date }}{% endif %}">
+      <i class="bi bi-calendar2-week"></i><div class="v">{{ tenure_label or '—' }}</div><div class="l">Tenure</div></a>
+    <a class="ep-ov-tile" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}" title="All time paid">
+      <i class="bi bi-wallet2"></i><div class="v green">{{ currency_symbol }}{{ '{:,.0f}'.format(total_salary_paid) }}</div><div class="l">Total Salary</div></a>
+    <a class="ep-ov-tile" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}" title="Medical &amp; allowances">
+      <i class="bi bi-coin"></i><div class="v">{{ currency_symbol }}{{ '{:,.0f}'.format(total_benefits) }}</div><div class="l">Total Benefits</div></a>
+    <a class="ep-ov-tile" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}#advances" title="Advances given">
+      <i class="bi bi-gift"></i><div class="v">{{ currency_symbol }}{{ '{:,.0f}'.format(total_advance) }}</div><div class="l">Total Advance</div></a>
+    <a class="ep-ov-tile" href="{{ url_for('payroll') }}?employee={{ name | urlencode }}#advances" title="Advance amount still to be repaid">
+      <i class="bi bi-hourglass-split"></i><div class="v {% if advance_balance > 0 %}amber{% endif %}">{{ currency_symbol }}{{ '{:,.0f}'.format(advance_balance) }}</div><div class="l">Advance Due</div></a>
+    <a class="ep-ov-tile" href="{{ url_for('projects') }}" title="Worked on">
+      <i class="bi bi-layers"></i><div class="v">{{ projects_worked }}</div><div class="l">Projects</div></a>
+    <a class="ep-ov-tile" href="{{ url_for('timesheets') }}" title="All time logged">
+      <i class="bi bi-clock"></i><div class="v">{{ '{:,.0f}'.format(total_hours) }}</div><div class="l">Total Hours</div></a>
+    <a class="ep-ov-tile" href="{{ url_for('employees') }}#tab-time-off" title="Days this year">
+      <i class="bi bi-calendar2-check"></i><div class="v">{{ leave_taken_days }}</div><div class="l">Leave Taken</div></a>
+  </div>
 </div>
 
 <!-- Financial Overview -->
-<div class="fin-strip">
-  <div class="fin-card">
-    <div class="fin-title"><i class="bi bi-building me-1"></i>Total Cost to Company</div>
-    <div class="fin-big text-green">{{ currency_symbol }}{{ '{:,.2f}'.format(total_cost_to_company) }}</div>
-    <div class="fin-detail">Salary + Bonus + Benefits + Allowances</div>
+{% set _wave %}<svg class="ep-ov-wave" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C50 70 70 30 120 28 C160 26 180 10 200 4 L200 80 L0 80 Z"/><path class="w2" d="M30 80 C80 74 110 46 150 42 C175 40 190 30 200 24 L200 80 Z"/></svg>{% endset %}
+<div class="ep-ov-fin">
+  <div class="ep-ov-fcard green">
+    {{ _wave }}
+    <div class="t"><i class="bi bi-database"></i>Total Cost to Company</div>
+    <div class="big">{{ currency_symbol }}{{ '{:,.2f}'.format(total_cost_to_company) }}</div>
+    <div class="d">Salary + Bonus + Benefits + Allowances</div>
   </div>
-  <div class="fin-card">
-    <div class="fin-title"><i class="bi bi-person-workspace me-1"></i>Hours Contribution</div>
-    <div class="fin-big">{{ '{:,.1f}'.format(total_hours) }} <span style="font-size:16px;font-weight:400;color:#64748b;">hrs</span></div>
-    <div class="fin-detail">{{ '{:,.1f}'.format(billable_hours) }} project hrs &nbsp;·&nbsp; {{ '{:,.1f}'.format(nonbillable_hrs) }} admin hrs</div>
+  <div class="ep-ov-fcard blue">
+    {{ _wave }}
+    <div class="t"><i class="bi bi-clock"></i>Hours Contribution</div>
+    <div class="big">{{ '{:,.1f}'.format(total_hours) }} <span class="u">hrs</span></div>
+    <div class="d">{{ '{:,.1f}'.format(billable_hours) }} project hrs <span class="sep">|</span> {{ '{:,.1f}'.format(nonbillable_hrs) }} admin hrs</div>
   </div>
-  <a class="fin-card" href="{{ url_for('commission_detail', salesperson_name=name) }}" style="text-decoration:none;color:inherit;display:block;">
-    <div class="fin-title"><i class="bi bi-graph-up me-1"></i>Commission</div>
-    <div class="fin-big text-green">{{ commission_rate }}%</div>
-    <div class="fin-detail">
-      Total Earned {{ currency_symbol }}{{ '{:,.2f}'.format(commission_earned) }} &nbsp;·&nbsp;
-      Total Paid {{ currency_symbol }}{{ '{:,.2f}'.format(commission_paid) }}
-    </div>
+  <a class="ep-ov-fcard purple" href="{{ url_for('commission_detail', salesperson_name=name) }}">
+    {{ _wave }}
+    <div class="t"><i class="bi bi-bar-chart-fill"></i>Commission</div>
+    <div class="big">{{ commission_rate }}%</div>
+    <div class="d">Total Earned {{ currency_symbol }}{{ '{:,.2f}'.format(commission_earned) }} <span class="sep">|</span> Total Paid {{ currency_symbol }}{{ '{:,.2f}'.format(commission_paid) }}</div>
   </a>
 </div>
 
+    </div>{# /overview pane #}
+  </div>{# /right column #}
+</div>{# /ep-layout #}
+
+<!-- Work & Pay Overview: history tables across the full page width -->
+<div class="ep-pane ep-wide" data-pane="overview">
 <!-- Summary panels -->
 <div class="summary-grid">
 
   <!-- Compensation Summary -->
   <div class="sum-panel">
     <div class="sum-head">
-      <i class="bi bi-cash-coin me-2" style="color:#0D9488;"></i>Compensation Summary
-      <a href="{{ url_for('payroll') }}?employee={{ name | urlencode }}" class="float-end" style="font-size:13px;color:#0D9488;text-decoration:none;">View Payroll →</a>
+      <i class="bi bi-cash-coin me-2" style="color:#003D6A;"></i>Compensation Summary
+      <a href="{{ url_for('payroll') }}?employee={{ name | urlencode }}" class="float-end" style="font-size:11px;color:#003D6A;text-decoration:none;">View Payroll →</a>
     </div>
     <div class="sum-row">
       <span class="sum-row-label">Total Salary Paid</span>
@@ -245,7 +1233,7 @@
   <div class="sum-panel">
     <div class="sum-head">
       <i class="bi bi-briefcase me-2" style="color:#7C3AED;"></i>Work Summary
-      <a href="{{ url_for('timesheets') }}" class="float-end" style="font-size:13px;color:#7C3AED;text-decoration:none;">View Timesheets →</a>
+      <a href="{{ url_for('timesheets') }}" class="float-end" style="font-size:11px;color:#7C3AED;text-decoration:none;">View Timesheets →</a>
     </div>
     <div class="sum-row">
       <span class="sum-row-label">Projects Worked</span>
@@ -277,7 +1265,7 @@
   <div class="sum-panel">
     <div class="sum-head">
       <i class="bi bi-calendar-check me-2" style="color:#3b82f6;"></i>Leave Summary
-      <a href="{{ url_for('employees') }}#tab-time-off" class="float-end" style="font-size:13px;color:#3b82f6;text-decoration:none;">View Leave →</a>
+      <a href="{{ url_for('employees') }}#tab-time-off" class="float-end" style="font-size:11px;color:#3b82f6;text-decoration:none;">View Leave →</a>
     </div>
     <div class="sum-row">
       <span class="sum-row-label">Annual Leave Entitlement</span>
@@ -312,12 +1300,12 @@
   <!-- Recent Payroll History -->
   <div class="prof-table-card" style="min-width:280px;flex:1;">
     <div class="prof-table-head">
-      <span class="prof-table-title"><i class="bi bi-receipt me-1" style="color:#0D9488;"></i>Recent Payroll History</span>
-      <a href="{{ url_for('employee_all_payroll', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:13px;">View All</a>
+      <span class="prof-table-title"><i class="bi bi-calendar3 me-1"></i>Recent Payroll History</span>
+      <a href="{{ url_for('employee_all_payroll', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;">View All</a>
     </div>
     <div class="prof-table-wrap">
       <table class="table table-sm table-hover mb-0 align-middle">
-        <thead style="background:#f8fafc; font-size:13px;">
+        <thead style="background:#f8fafc; font-size:11px;">
           <tr><th>Date</th><th>Type</th><th class="text-end">Amount</th><th>Status</th></tr>
         </thead>
         <tbody>
@@ -329,7 +1317,7 @@
           <td><span class="badge status-{{ (s.get('salary_status','paid'))|lower }}">{{ s.get('salary_status','Paid') }}</span></td>
         </tr>
         {% else %}
-        <tr><td colspan="4" class="text-muted text-center py-3" style="font-size:14px;">No payroll records yet</td></tr>
+        <tr><td colspan="4" class="ep-empty-cell"><i class="bi bi-receipt"></i><div>No payroll records yet</div></td></tr>
         {% endfor %}
         </tbody>
       </table>
@@ -339,12 +1327,12 @@
   <!-- Recent Projects -->
   <div class="prof-table-card" style="min-width:280px;flex:1;">
     <div class="prof-table-head">
-      <span class="prof-table-title"><i class="bi bi-folder me-1" style="color:#7C3AED;"></i>Recent Projects</span>
-      <a href="{{ url_for('employee_all_projects', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:13px;">All Projects</a>
+      <span class="prof-table-title"><i class="bi bi-folder-fill me-1" style="color:#7C3AED;"></i>Recent Projects</span>
+      <a href="{{ url_for('employee_all_projects', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;">All Projects</a>
     </div>
     <div class="prof-table-wrap">
       <table class="table table-sm table-hover mb-0 align-middle">
-        <thead style="background:#f8fafc; font-size:13px;">
+        <thead style="background:#f8fafc; font-size:11px;">
           <tr><th>Project #</th><th>Name</th><th>Status</th></tr>
         </thead>
         <tbody>
@@ -353,10 +1341,10 @@
           <td>
             {% if p.get('firebase_id') %}
             <a href="{{ url_for('project_detail', project_id=p.get('firebase_id')) }}" class="text-decoration-none">
-              <span class="badge" style="background:#ede9fe;color:#5b21b6;font-size:13px;cursor:pointer;">{{ p.project_number }}</span>
+              <span class="badge" style="background:#ede9fe;color:#5b21b6;font-size:11px;cursor:pointer;">{{ p.project_number }}</span>
             </a>
             {% else %}
-            <span class="badge" style="background:#ede9fe;color:#5b21b6;font-size:13px;">{{ p.project_number }}</span>
+            <span class="badge" style="background:#ede9fe;color:#5b21b6;font-size:11px;">{{ p.project_number }}</span>
             {% endif %}
           </td>
           <td class="text-muted small proj-name-col" title="{{ p.project_name or '—' }}">
@@ -377,7 +1365,7 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="3" class="text-muted text-center py-3" style="font-size:14px;">No project time logged</td></tr>
+        <tr><td colspan="3" class="ep-empty-cell"><i class="bi bi-folder2-open"></i><div>No project time logged</div></td></tr>
         {% endfor %}
         </tbody>
       </table>
@@ -387,12 +1375,12 @@
   <!-- Recent Advances -->
   <div class="prof-table-card" style="min-width:280px;flex:1;">
     <div class="prof-table-head">
-      <span class="prof-table-title"><i class="bi bi-wallet2 me-1" style="color:#b45309;"></i>Recent Advances</span>
-      <a href="{{ url_for('employee_all_advances', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:13px;">View All</a>
+      <span class="prof-table-title"><i class="bi bi-database-fill me-1" style="color:#b45309;"></i>Recent Advances</span>
+      <a href="{{ url_for('employee_all_advances', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;">View All</a>
     </div>
     <div class="prof-table-wrap">
       <table class="table table-sm table-hover mb-0 align-middle">
-        <thead style="background:#f8fafc; font-size:13px;">
+        <thead style="background:#f8fafc; font-size:11px;">
           <tr><th>Date</th><th class="text-end">Adv Amount</th><th class="text-end">Adjusted</th><th class="text-end">Balance</th></tr>
         </thead>
         <tbody>
@@ -407,7 +1395,7 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="4" class="text-muted text-center py-3" style="font-size:14px;">No advances</td></tr>
+        <tr><td colspan="4" class="ep-empty-cell"><i class="bi bi-wallet2"></i><div>No advances</div></td></tr>
         {% endfor %}
         </tbody>
       </table>
@@ -422,12 +1410,12 @@
   <div class="col-lg-6 mb-4">
     <div class="prof-table-card">
       <div class="prof-table-head">
-        <span class="prof-table-title"><i class="bi bi-calendar-event me-1" style="color:#7C3AED;"></i>Recent Timesheets</span>
-        <a href="{{ url_for('employee_all_timesheets', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:13px;">View All</a>
+        <span class="prof-table-title"><i class="bi bi-clock me-1" style="color:#7C3AED;"></i>Recent Timesheets</span>
+        <a href="{{ url_for('employee_all_timesheets', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;">View All</a>
       </div>
       <div class="prof-table-wrap">
         <table class="table table-sm table-hover mb-0 align-middle">
-          <thead style="background:#f8fafc; font-size:13px;">
+          <thead style="background:#f8fafc; font-size:11px;">
             <tr><th>Period</th><th class="text-end">Hours</th><th>Status</th></tr>
           </thead>
           <tbody>
@@ -455,7 +1443,7 @@
             <td><span class="badge status-{{ (ts.get('status','pending'))|lower }}">{{ ts.get('status','Pending') }}</span></td>
           </tr>
           {% else %}
-          <tr><td colspan="3" class="text-muted text-center py-3" style="font-size:14px;">No timesheets yet</td></tr>
+          <tr><td colspan="3" class="ep-empty-cell"><i class="bi bi-clock-history"></i><div>No timesheets yet</div></td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -467,12 +1455,12 @@
   <div class="col-lg-6 mb-4">
     <div class="prof-table-card">
       <div class="prof-table-head">
-        <span class="prof-table-title"><i class="bi bi-calendar-x me-1" style="color:#3b82f6;"></i>Recent Time Off Requests</span>
-        <a href="{{ url_for('employee_all_time_off', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:13px;">View All</a>
+        <span class="prof-table-title"><i class="bi bi-calendar3 me-1" style="color:#3b82f6;"></i>Recent Time Off Requests</span>
+        <a href="{{ url_for('employee_all_time_off', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;">View All</a>
       </div>
       <div class="prof-table-wrap">
         <table class="table table-sm table-hover mb-0 align-middle">
-          <thead style="background:#f8fafc; font-size:13px;">
+          <thead style="background:#f8fafc; font-size:11px;">
             <tr><th>Type</th><th>From Date</th><th>To Date</th><th class="text-end">Days</th><th>Status</th></tr>
           </thead>
           <tbody>
@@ -485,7 +1473,7 @@
             <td><span class="badge status-{{ (t.get('status','pending'))|lower }}">{{ t.get('status','Pending') }}</span></td>
           </tr>
           {% else %}
-          <tr><td colspan="3" class="text-muted text-center py-3" style="font-size:14px;">No time off requests</td></tr>
+          <tr><td colspan="3" class="ep-empty-cell"><i class="bi bi-calendar-x"></i><div>No time off requests</div></td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -497,12 +1485,12 @@
   <div class="col-lg-6 mb-4">
     <div class="prof-table-card">
       <div class="prof-table-head">
-        <span class="prof-table-title"><i class="bi bi-receipt me-1" style="color:#16a34a;"></i>Recent Employee Expenses</span>
-        <a href="{{ url_for('employee_all_expenses', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:13px;">View All</a>
+        <span class="prof-table-title"><i class="bi bi-receipt me-1" style="color:#0B5A94;"></i>Recent Employee Expenses</span>
+        <a href="{{ url_for('employee_all_expenses', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;">View All</a>
       </div>
       <div class="prof-table-wrap">
         <table class="table table-sm table-hover mb-0 align-middle">
-          <thead style="background:#f8fafc; font-size:13px;">
+          <thead style="background:#f8fafc; font-size:11px;">
             <tr><th>Date</th><th>Category</th><th class="text-end">Amount</th><th>Status</th></tr>
           </thead>
           <tbody>
@@ -514,7 +1502,7 @@
             <td>{% if (exp.get('status') or '')|lower == 'approved' %}{% if (exp.get('payment_status') or 'Paid') == 'Unpaid' %}<span class="badge" style="background:#fef3c7;color:#b45309;font-weight:700;">Unpaid</span>{% else %}<span class="badge" style="background:#ccfbf1;color:#0f766e;font-weight:700;">Paid</span>{% endif %}{% else %}<span class="badge status-{{ (exp.get('status','pending'))|lower }}">{{ exp.get('status','Pending') }}</span>{% if (exp.get('status') or '')|lower == 'rejected' %}{% set _rn = exp.get('review_note') or exp.get('admin_notes') or exp.get('rejection_notes') %}{% if _rn %}<div class="text-danger" style="font-size:12px;max-width:220px;white-space:normal;margin-top:3px;"><strong>Reason:</strong> {{ _rn }}</div>{% endif %}{% endif %}{% endif %}</td>
           </tr>
           {% else %}
-          <tr><td colspan="4" class="text-muted text-center py-3" style="font-size:14px;">No expenses submitted</td></tr>
+          <tr><td colspan="4" class="ep-empty-cell"><i class="bi bi-receipt-cutoff"></i><div>No expenses submitted</div></td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -527,11 +1515,11 @@
     <div class="prof-table-card">
       <div class="prof-table-head">
         <span class="prof-table-title"><i class="bi bi-heart-pulse me-1" style="color:#dc2626;"></i>Recent Medical Claims</span>
-        <a href="{{ url_for('employee_all_medical', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:13px;">View All</a>
+        <a href="{{ url_for('employee_all_medical', uid=uid) }}" class="btn btn-xs btn-outline-secondary" style="font-size:11px;">View All</a>
       </div>
       <div class="prof-table-wrap">
         <table class="table table-sm table-hover mb-0 align-middle">
-          <thead style="background:#f8fafc; font-size:13px;">
+          <thead style="background:#f8fafc; font-size:11px;">
             <tr><th>Date</th><th>Type</th><th class="text-end">Claimed</th><th class="text-end">Approved</th><th>Status</th></tr>
           </thead>
           <tbody>
@@ -544,7 +1532,7 @@
             <td>{% if (med.get('status') or '')|lower == 'approved' %}{% if (med.get('payment_status') or 'Paid') == 'Unpaid' %}<span class="badge" style="background:#fef3c7;color:#b45309;font-weight:700;">Unpaid</span>{% else %}<span class="badge" style="background:#ccfbf1;color:#0f766e;font-weight:700;">Paid</span>{% endif %}{% else %}<span class="badge status-{{ (med.get('status','pending'))|lower }}">{{ med.get('status','Pending') }}</span>{% if (med.get('status') or '')|lower == 'rejected' %}{% set _rn = med.get('review_note') or med.get('admin_notes') or med.get('rejection_notes') %}{% if _rn %}<div class="text-danger" style="font-size:12px;max-width:220px;white-space:normal;margin-top:3px;"><strong>Reason:</strong> {{ _rn }}</div>{% endif %}{% endif %}{% endif %}</td>
           </tr>
           {% else %}
-          <tr><td colspan="5" class="text-muted text-center py-3" style="font-size:14px;">No medical claims submitted</td></tr>
+          <tr><td colspan="5" class="ep-empty-cell"><i class="bi bi-heart-pulse"></i><div>No medical claims submitted</div></td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -553,6 +1541,778 @@
   </div>
 
 </div>
+</div>
+
+{% if can_edit.get('documents') %}
+<div class="modal fade" id="epDocEditModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content ep-upload" onsubmit="return epSaveDocEdit(event)" style="border:none;border-radius:14px;padding:0;background:#fff;">
+      <div class="modal-header" style="background:linear-gradient(90deg,#E7EFF7,#F3F7FB);border-radius:14px 14px 0 0;padding:12px 20px;">
+        <h6 class="modal-title" style="font-weight:700;"><i class="bi bi-pencil-square" style="color:#003D6A;"></i> Edit Document</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px 18px;">
+        <input type="hidden" name="id">
+        <div class="mb-2"><label>Document Title</label><input class="form-control form-control-sm" name="title" required maxlength="150"></div>
+        <div class="mb-2"><label>Category</label>
+          <select class="form-select form-select-sm" name="category">
+            {% for g, cats in doc_groups %}<optgroup label="{{ g }}">{% for c in cats %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select></div>
+        <div class="mb-2"><label>Notes <span style="font-weight:400;color:#94a3b8;">(optional)</span></label><input class="form-control form-control-sm" name="notes" maxlength="500"></div>
+        <div><label>Replace File <span style="font-weight:400;color:#94a3b8;">(optional · current: <span class="ep-cur-file"></span>)</span></label>
+          <input class="form-control form-control-sm" type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.heic,.doc,.docx,.xls,.xlsx,.csv"></div>
+      </div>
+      <div class="modal-footer" style="padding:12px 20px;">
+        <span class="ep-msg me-auto"></span>
+        <button type="button" class="btn-ep-outline" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn-ep"><i class="bi bi-check-lg"></i> Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<!-- Documents tab: uploaded files across the full page width -->
+<div class="ep-pane ep-wide" data-pane="documents">
+  {% set _cats = (_pics | map(attribute='cat') | list) + (documents | map(attribute='category') | unique | list) %}
+  <div class="ep-section ep-docs-wide">
+    <div class="ep-sec-head">
+      <span class="ep-sec-icon"><i class="bi bi-folder-fill"></i></span>
+      <span class="ep-sec-title">Documents <span class="ep-sec-note">· {{ _ndocs }} file{{ '' if _ndocs == 1 else 's' }}</span></span>
+      {% if documents or _pics %}
+      <div class="ep-doc-tools no-print">
+        <label class="ep-doc-search"><i class="bi bi-search"></i><input type="search" id="epDocSearch" placeholder="Search documents" autocomplete="off" oninput="epDocApply()"></label>
+        <div class="dropdown">
+          <button type="button" class="ep-doc-fbtn" id="epDocFilterBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Filter by category"><i class="bi bi-funnel"></i><span class="dot" hidden></span></button>
+          <ul class="dropdown-menu dropdown-menu-end ep-doc-menu">
+            <li class="ep-doc-menu-h">Filter by category</li>
+            <li><button type="button" class="dropdown-item active" data-cat="" onclick="epDocFilter('')"><span>All categories</span><span class="n">{{ _ndocs }}</span></button></li>
+            {% for c in _cats %}{% set _cn = (documents | selectattr('category', 'equalto', c) | list | length) + (_pics | selectattr('cat', 'equalto', c) | list | length) %}
+            <li><button type="button" class="dropdown-item" data-cat="{{ c }}" onclick="epDocFilter(this.dataset.cat)"><span>{{ c }}</span><span class="n">{{ _cn }}</span></button></li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="ep-sec-body">
+      {% if documents or _pics %}
+      <div class="table-responsive">
+      <table class="ep-docs">
+        <thead><tr><th>Document</th><th>Category</th><th>Uploaded</th><th class="text-end no-print">Actions</th></tr></thead>
+        <tbody>
+        {% for p in _pics %}
+        <tr data-cat="{{ p.cat }}">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <a class="ep-doc-thumb {{ 'sig' if p.cat == 'Digital Signature' else '' }}" href="{{ p.url }}" target="_blank" title="Open"><img src="{{ p.url }}" alt="{{ p.title }}"></a>
+              <div>
+                <div class="ep-doc-title">{{ p.title }}</div>
+                <div class="ep-doc-meta">{{ p.file }} · from the profile</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="ep-cat">{{ p.cat }}</span></td>
+          <td><div style="font-size:12.5px;">{% if (p.ts|length) >= 8 and p.ts[:8].isdigit() %}{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(p.ts[4:6]|int) - 1] }} {{ p.ts[6:8]|int }}, {{ p.ts[:4] }}{% else %}—{% endif %}</div><div class="ep-doc-by"><i class="bi bi-person"></i> {{ p.by or '—' }}</div></td>
+          <td class="no-print" style="white-space:nowrap;">
+            <div class="d-flex gap-1 justify-content-end">
+              <a class="btn btn-xs btn-outline-primary" href="{{ p.url }}" target="_blank" title="View"><i class="bi bi-eye"></i></a>
+              <a class="btn btn-xs btn-outline-teal" href="{{ p.url }}&download=1" title="Download"><i class="bi bi-download"></i></a>
+              {% if can_edit.get('documents') %}
+              {% if p.cat == 'Digital Signature' %}<button type="button" class="btn btn-xs btn-outline-secondary" title="Change" onclick="document.getElementById('epDocSignInput').click()"><i class="bi bi-pencil"></i></button>
+              {% else %}<button type="button" class="btn btn-xs btn-outline-secondary" title="Change" onclick="document.getElementById('epPhotoInput').click()"><i class="bi bi-pencil"></i></button>{% endif %}
+              <button type="button" class="btn btn-xs btn-outline-danger" title="Delete" onclick="epDeletePic('{{ 'signature' if p.cat == 'Digital Signature' else 'photo' }}', this)"><i class="bi bi-trash"></i></button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        {% for d in documents %}
+        {% set _m = (d.get('mime') or '')|lower %}{% set _fn = (d.get('filename') or '')|lower %}
+        {% set _kind = 'pdf' if 'pdf' in _m else ('img' if _m.startswith('image/') else ('doc' if (_fn.endswith('.doc') or _fn.endswith('.docx')) else ('xls' if (_fn.endswith('.xls') or _fn.endswith('.xlsx') or _fn.endswith('.csv')) else 'other'))) %}
+        <tr data-cat="{{ d.get('category') }}" data-id="{{ d.id }}" data-title="{{ d.get('title') or '' }}" data-notes="{{ d.get('notes') or '' }}" data-file="{{ d.get('filename') or '' }}">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="ep-doc-icon {{ _kind }}"><i class="bi {{ {'pdf':'bi-file-earmark-pdf-fill','img':'bi-file-earmark-image-fill','doc':'bi-file-earmark-word-fill','xls':'bi-file-earmark-excel-fill'}.get(_kind, 'bi-file-earmark-fill') }}"></i></span>
+              <div>
+                <div class="ep-doc-title">{{ d.get('title') or d.get('filename') }}</div>
+                <div class="ep-doc-meta">{{ d.get('filename') }} · {{ (d.get('size') or 0) | filesizeformat }}{% if d.get('notes') %} · {{ d.get('notes') }}{% endif %}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="ep-cat">{{ d.get('category') or 'Other' }}</span></td>
+          <td><div style="font-size:12.5px;"><span class="js-local-date" data-ts="{{ d.get('uploaded_at') }}">{{ (d.get('uploaded_at') or '')[:10] | format_date }}</span></div><div class="ep-doc-by"><i class="bi bi-person"></i> {{ d.get('uploaded_by') or '—' }}</div></td>
+          <td class="no-print" style="white-space:nowrap;">
+            <div class="d-flex gap-1 justify-content-end">
+              <a class="btn btn-xs btn-outline-primary" href="{{ url_for('employee_document_file', uid=uid, doc_id=d.id) }}" target="_blank" title="View"><i class="bi bi-eye"></i></a>
+              <a class="btn btn-xs btn-outline-teal" href="{{ url_for('employee_document_file', uid=uid, doc_id=d.id) }}?download=1" title="Download"><i class="bi bi-download"></i></a>
+              {% if can_edit.get('documents') and (is_admin or d.get('uploaded_by_uid') == viewer_uid) %}
+              <button type="button" class="btn btn-xs btn-outline-secondary" title="Edit" onclick="epEditDoc(this)"><i class="bi bi-pencil"></i></button>
+              {% endif %}
+              {% if is_admin or d.get('uploaded_by_uid') == viewer_uid %}
+              <button type="button" class="btn btn-xs btn-outline-danger" title="Delete" onclick="epDeleteDoc('{{ d.id }}', this)"><i class="bi bi-trash"></i></button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr class="ep-doc-none" hidden><td colspan="4"><i class="bi bi-search"></i> No documents match your search.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      {% else %}
+      <div class="text-center text-muted py-4"><i class="bi bi-folder2-open" style="font-size:34px;opacity:.35;display:block;margin-bottom:6px;"></i>No documents uploaded yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Personal tab: summary cards across the full page width -->
+<div class="ep-pane ep-wide" data-pane="personal">
+  <div class="ep-mini-grid ep-mini-3">
+    <div class="ep-section ep-mini">
+      <div class="ep-sec-head">
+        <span class="ep-sec-icon"><i class="bi bi-briefcase-fill"></i></span>
+        <span class="ep-sec-title">Employment Information</span>
+        <button type="button" class="ep-edit-btn ep-view-btn no-print" onclick="epOpenTab('employment')" title="View details"><span class="t">View</span> <i class="bi bi-arrow-right"></i></button>
+      </div>
+      <div class="ep-sec-body">
+        <div class="ep-grid one">
+        <div class="ep-row">{{ ic('title') }}<span class="lbl">Designation</span><span class="sep">:</span><span class="val" data-bind="title">{{ title or '—' }}</span></div>
+        <div class="ep-row">{{ ic('department') }}<span class="lbl">Department</span><span class="sep">:</span><span class="val" data-bind="department">{{ dept or '—' }}</span></div>
+        <div class="ep-row">{{ ic('reporting_manager') }}<span class="lbl">Reporting Manager</span><span class="sep">:</span><span class="val" data-bind="reporting_manager">{{ _empd.get('reporting_manager') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('hire_date') }}<span class="lbl">Joining Date</span><span class="sep">:</span><span class="val">{{ (joined_date | format_date) if joined_date else '—' }}</span></div>
+        <div class="ep-row">{{ ic('employment_type') }}<span class="lbl">Employment Type</span><span class="sep">:</span><span class="val" data-bind="employment_type">{{ _empd.get('employment_type') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('status') }}<span class="lbl">Status</span><span class="sep">:</span><span class="val"><span class="ep-pill {{ 'red' if _status == 'Terminated' else '' }}">{{ _status }}</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ep-section ep-mini">
+      <div class="ep-sec-head">
+        <span class="ep-sec-icon"><i class="bi bi-people-fill"></i></span>
+        <span class="ep-sec-title">Family &amp; Emergency</span>
+        <button type="button" class="ep-edit-btn ep-view-btn no-print" onclick="epOpenTab('family')" title="View details"><span class="t">View</span> <i class="bi bi-arrow-right"></i></button>
+      </div>
+      <div class="ep-sec-body">
+        <div class="ep-grid one">
+        <div class="ep-row">{{ ic('father_name') }}<span class="lbl">Father's Name</span><span class="sep">:</span><span class="val" data-bind="father_name">{{ _fam.get('father_name') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('mother_name') }}<span class="lbl">Mother's Name</span><span class="sep">:</span><span class="val" data-bind="mother_name">{{ _fam.get('mother_name') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('spouse_name') }}<span class="lbl">Spouse Name</span><span class="sep">:</span><span class="val" data-bind="spouse_name">{{ _fam.get('spouse_name') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('children') }}<span class="lbl">Children</span><span class="sep">:</span><span class="val" data-bind="children">{{ _fam.get('children') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('emergency_name') }}<span class="lbl">Emergency Contact</span><span class="sep">:</span><span class="val">{{ _fam.get('emergency_name') or '—' }}{% if _fam.get('emergency_relation') %} ({{ _fam.get('emergency_relation') }}){% endif %}</span></div>
+        <div class="ep-row">{{ ic('emergency_phone') }}<span class="lbl">Phone</span><span class="sep">:</span><span class="val" data-bind="emergency_phone">{{ _fam.get('emergency_phone') or '—' }}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ep-section ep-mini">
+      <div class="ep-sec-head">
+        <span class="ep-sec-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        <span class="ep-sec-title">Education &amp; Experience</span>
+        <button type="button" class="ep-edit-btn ep-view-btn no-print" onclick="epOpenTab('education')" title="View details"><span class="t">View</span> <i class="bi bi-arrow-right"></i></button>
+      </div>
+      <div class="ep-sec-body">
+        <div class="ep-grid one">
+        <div class="ep-row">{{ ic('qualification') }}<span class="lbl">Highest Qualification</span><span class="sep">:</span><span class="val">{{ _top_edu.get('degree') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('institution') }}<span class="lbl">Institution</span><span class="sep">:</span><span class="val">{{ _top_edu.get('institution') or '—' }}</span></div>
+        <div class="ep-row">{{ ic('experience') }}<span class="lbl">Total Experience</span><span class="sep">:</span><span class="val">{{ total_experience or '—' }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ep-actionbar">
+    <a href="{{ url_for('employee_profile_pdf', uid=uid) }}" target="_blank" class="btn-ep btn-ep-blue"><i class="bi bi-download"></i> Download PDF</a>
+    <button type="button" class="btn-ep" onclick="window.print()"><i class="bi bi-printer-fill"></i> Print Profile</button>
+    <button type="button" class="btn-ep btn-ep-purple" onclick="epOpenTab('documents')"><i class="bi bi-folder2-open"></i> View Documents</button>
+  </div>
+</div>
+
+{% if can_edit.get('personal') %}
+<div class="modal fade" id="epSignModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:14px;">
+      <div class="modal-header" style="background:linear-gradient(90deg,#E7EFF7,#F4F8FC);">
+        <h5 class="modal-title" style="font-weight:700;"><i class="bi bi-vector-pen me-2" style="color:#003D6A;"></i>Draw Signature</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="ep-pad-wrap"><canvas id="epSignPad"></canvas><span class="ep-pad-line"></span><span class="ep-pad-hint">Sign here with your mouse, finger or stylus</span></div>
+      </div>
+      <div class="modal-footer">
+        <span class="ep-msg me-auto" id="epSignMsg"></span>
+        <button type="button" class="btn-ep-outline" onclick="epClearPad()"><i class="bi bi-eraser"></i> Clear</button>
+        <button type="button" class="btn-ep-outline" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn-ep" id="epSignSave" onclick="epSavePad()"><i class="bi bi-check2"></i> Save Signature</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+/* Styled confirm / alert dialogs for this page (replace the browser's plain pop-ups) */
+(function () {
+  function build(o, withCancel) {
+    return new Promise(function (resolve) {
+      var tone = o.tone || 'green';
+      var wrap = document.createElement('div');
+      wrap.className = 'ep-dlg-back';
+      wrap.innerHTML =
+        '<div class="ep-dlg ' + tone + '" role="dialog" aria-modal="true">' +
+          '<div class="ep-dlg-head"><i class="bi ' + (o.icon || 'bi-check-circle-fill') + '"></i><span></span></div>' +
+          '<div class="ep-dlg-body"><div class="ep-dlg-msg"></div>' + (o.detail ? '<div class="ep-dlg-box"></div>' : '') + '</div>' +
+          '<div class="ep-dlg-foot">' +
+            (withCancel ? '<button type="button" class="ep-dlg-cancel">' + (o.cancelText || 'Cancel') + '</button>' : '') +
+            '<button type="button" class="ep-dlg-ok"><i class="bi ' + (o.okIcon || 'bi-check-lg') + '"></i> <span></span></button>' +
+          '</div>' +
+        '</div>';
+      wrap.querySelector('.ep-dlg-head span').textContent = o.title || 'Please confirm';
+      wrap.querySelector('.ep-dlg-msg').textContent = o.message || '';
+      if (o.detail) wrap.querySelector('.ep-dlg-box').textContent = o.detail;
+      wrap.querySelector('.ep-dlg-ok span').textContent = o.okText || 'OK';
+      document.body.appendChild(wrap);
+      requestAnimationFrame(function () { wrap.classList.add('show'); });
+      var ok = wrap.querySelector('.ep-dlg-ok'), cancel = wrap.querySelector('.ep-dlg-cancel');
+      function close(v) {
+        document.removeEventListener('keydown', key, true);
+        wrap.classList.remove('show');
+        setTimeout(function () { wrap.remove(); }, 150);
+        resolve(v);
+      }
+      function key(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); }
+        else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(true); }
+      }
+      document.addEventListener('keydown', key, true);
+      ok.addEventListener('click', function () { close(true); });
+      if (cancel) cancel.addEventListener('click', function () { close(false); });
+      wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(false); });
+      setTimeout(function () { (cancel || ok).focus(); }, 30);
+    });
+  }
+  window.epConfirm = function (o) { return build(o || {}, true); };
+  window.epAlert = function (message, title) {
+    return build({ title: title || 'Something went wrong', message: message, tone: 'red',
+                   icon: 'bi-exclamation-circle-fill', okText: 'OK', okIcon: 'bi-check-lg' }, false);
+  };
+})();
+</script>
+<script>
+(function () {
+  var UID = {{ uid | tojson }};
+  var BASE = {{ url_for('employee_profile', uid=uid) | tojson }};
+  var TABS = ['personal', 'employment', 'family', 'education', 'banking', 'documents', 'overview'];
+
+  // ── Tabs (remembered in the URL, e.g. #documents) ──
+  window.epOpenTab = function (name, startEdit) {
+    if (TABS.indexOf(name) < 0) name = 'personal';
+    document.querySelectorAll('.ep-tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === name); });
+    document.querySelectorAll('.ep-pane').forEach(function (p) { p.classList.toggle('active', p.dataset.pane === name); });
+    if (history.replaceState) history.replaceState(null, '', '#' + name);
+    if (startEdit) {
+      var sec = document.querySelector('.ep-pane[data-pane="' + name + '"] .ep-section[data-section="' + name + '"]')
+             || document.querySelector('.ep-pane[data-pane="' + name + '"] .ep-section[data-section]');
+      if (sec && sec.querySelector('.ep-form')) {
+        sec.classList.add('editing');
+        var first = sec.querySelector('.ep-form input:not([disabled]), .ep-form select, .ep-form textarea');
+        if (first) first.focus();
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+  document.querySelectorAll('.ep-tab').forEach(function (t) {
+    t.addEventListener('click', function () { epOpenTab(t.dataset.tab); });
+  });
+  epOpenTab((location.hash || '#personal').slice(1));
+
+  function sectionOf(el) { return el.closest('.ep-section'); }
+  function setMsg(form, text, ok) {
+    var m = form.querySelector('.ep-msg');
+    if (m) { m.textContent = text || ''; m.style.color = ok ? '#15803d' : '#b91c1c'; }
+  }
+  function busy(form, on) {
+    var b = form.querySelector('button[type="submit"]');
+    if (!b) return;
+    if (on) { b.dataset.html = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving…'; }
+    else { b.disabled = false; if (b.dataset.html) b.innerHTML = b.dataset.html; }
+  }
+  function reloadOn(tab) { location.hash = tab; location.reload(); }
+  function currentTab() { return (location.hash || '#personal').slice(1); }
+
+  window.epEdit = function (btn) {
+    var s = sectionOf(btn); if (!s) return;
+    s.classList.add('editing');
+    var first = s.querySelector('.ep-form input, .ep-form select, .ep-form textarea');
+    if (first) first.focus();
+  };
+  // Typed country names: "USA", "US", "America" -> United States; "BD" -> Bangladesh
+  window.epCountry = function (v) {
+    var k = String(v || '').trim().toLowerCase().replace(/[.\s]+/g, ' ');
+    if (/^(us|usa|u s a|u s|united states|united states of america|america)$/.test(k)) return 'United States';
+    if (/^(bd|bangladesh|bangla desh)$/.test(k)) return 'Bangladesh';
+    return String(v || '').trim();
+  };
+  // ── Choose-or-type box (looks like a normal dropdown, also accepts typing) ──
+  function initCombo(wrap) {
+    if (wrap._ready) return; wrap._ready = true;
+    var inp = wrap.querySelector('input'), list = wrap.querySelector('.ep-combo-list'), items = list.querySelectorAll('li'), hi = -1;
+    function country() {
+      var card = wrap.closest('.ep-lcard'), c = card && card.querySelector('[data-col="country"]');
+      return c && c !== inp ? epCountry(c.value) : '';
+    }
+    function visible() { return Array.prototype.filter.call(items, function (li) { return !li.hidden; }); }
+    function mark(i) {
+      var vis = visible(); hi = Math.max(-1, Math.min(i, vis.length - 1));
+      items.forEach(function (li) { li.classList.remove('active'); });
+      if (hi >= 0) { vis[hi].classList.add('active'); vis[hi].scrollIntoView({ block: 'nearest' }); }
+    }
+    function open(filter) {
+      var q = filter ? inp.value.trim().toLowerCase() : '', any = false, g = country();
+      var byCountry = g === 'Bangladesh' || g === 'United States';
+      items.forEach(function (li) {
+        var grp = li.dataset.group || '';
+        li.hidden = (q && li.dataset.v.toLowerCase().indexOf(q) < 0) || (byCountry && grp && grp !== g);
+        if (!li.hidden) any = true;
+      });
+      list.hidden = !any; inp.setAttribute('aria-expanded', any ? 'true' : 'false');
+      var vis = visible(), cur = vis.findIndex(function (li) { return li.dataset.v.toLowerCase() === inp.value.trim().toLowerCase(); });
+      mark(cur);
+    }
+    function close() { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); }
+    inp.addEventListener('click', function () { list.hidden ? open(false) : close(); });
+    inp.addEventListener('focus', function () { open(false); });
+    inp.addEventListener('input', function () { open(true); });
+    inp.addEventListener('blur', function () { setTimeout(close, 120); });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { if (list.hidden) open(false); else mark(hi + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { mark(hi - 1); e.preventDefault(); }
+      else if (e.key === 'Enter' && !list.hidden && hi >= 0) { inp.value = visible()[hi].dataset.v; close(); e.preventDefault(); }
+      else if (e.key === 'Escape') { close(); }
+    });
+    list.addEventListener('mousedown', function (e) {
+      var li = e.target.closest('li'); if (!li) return;
+      e.preventDefault(); inp.value = li.dataset.v; close();
+    });
+  }
+  window.epInitCombo = initCombo;
+  document.querySelectorAll('.ep-combo-wrap').forEach(initCombo);
+
+  window.epCustomToggle = function (sel) {
+    var inp = sel.parentNode.querySelector('[data-custom-for="' + sel.name + '"]');
+    if (!inp) return;
+    inp.hidden = sel.value !== '__custom__';
+    if (!inp.hidden) inp.focus();
+  };
+  window.epCancel = function (btn) {
+    var s = sectionOf(btn); var f = btn.closest('form');
+    if (f) { f.reset(); setMsg(f, ''); f.querySelectorAll('.ep-custom-sel').forEach(epCustomToggle); }
+    if (s) s.classList.remove('editing');
+  };
+
+  function post(url, body, isForm) {
+    return fetch(url, isForm ? { method: 'POST', body: body }
+                             : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return { error: r.status === 413 ? 'File is too large.' : 'Request failed (' + r.status + ').' }; });
+      });
+  }
+
+  window.epSave = function (ev, section) {
+    ev.preventDefault();
+    var form = ev.target, data = {};
+    form.querySelectorAll('[name]').forEach(function (el) { data[el.name] = el.value; });
+    var missing = null;
+    form.querySelectorAll('[data-custom-for]').forEach(function (inp) {
+      var k = inp.dataset.customFor;
+      if (data[k] === '__custom__') { data[k] = inp.value.trim(); if (!data[k]) missing = inp; }
+    });
+    if (missing) { setMsg(form, 'Please type the custom value.'); missing.focus(); return false; }
+    busy(form, true); setMsg(form, '');
+    post(BASE + '/details/' + section, data).then(function (d) {
+      busy(form, false);
+      if (d && d.ok) {
+        var vals = d.values || data, sec = sectionOf(form);
+        Object.keys(vals).forEach(function (k) {
+          sec.querySelectorAll('.ep-view [data-key="' + k + '"]').forEach(function (el) { paint(el, vals[k], el.dataset.type); });
+          document.querySelectorAll('[data-bind="' + k + '"]').forEach(function (el) { el.textContent = vals[k] || (el.matches('.ep-empid, .ep-dept') ? '' : '—'); });
+        });
+        // keep the form's "reset" state in sync so Cancel next time restores the saved values
+        form.querySelectorAll('[data-custom-for]').forEach(function (el) { el.defaultValue = el.value; });
+        form.querySelectorAll('[name]').forEach(function (el) {
+          if (el.tagName === 'SELECT') el.querySelectorAll('option').forEach(function (o) { o.defaultSelected = o.selected; });
+          else el.defaultValue = el.value;
+        });
+        sec.classList.remove('editing');
+        toast('Saved');
+      } else setMsg(form, (d && d.error) || 'Could not save.');
+    }).catch(function () { busy(form, false); setMsg(form, 'Network error. Please try again.'); });
+    return false;
+  };
+
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtDate(v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[2] + '-' + m[3] + '-' + m[1] : v; }
+  function paint(el, v, type) {
+    el.classList.toggle('empty', !v);
+    if (!v) { el.textContent = '—'; return; }
+    if (type === 'date') el.textContent = fmtDate(v);
+    else if (type === 'email') el.innerHTML = '<a href="mailto:' + esc(v) + '" style="color:#0f172a;">' + esc(v) + '</a>';
+    else if (type === 'tel') el.innerHTML = '<a href="tel:' + esc(v) + '" style="color:#0f172a;">' + esc(v) + '</a>';
+    else if (type === 'account') el.innerHTML = '<span class="ep-masked" data-full="' + esc(v) + '">•••• ' + esc(v.slice(-4)) + '</span><button type="button" class="ep-mask-btn no-print" onclick="epToggleMask(this)" title="Show / hide"><i class="bi bi-eye"></i></button>';
+    else el.textContent = v;
+  }
+  function toast(text) {
+    var t = document.getElementById('epToast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'epToast';
+      t.style.cssText = 'position:fixed;right:24px;bottom:24px;z-index:3000;background:#003D6A;color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.18);transition:opacity .25s;display:flex;gap:8px;align-items:center;';
+      document.body.appendChild(t);
+    }
+    t.innerHTML = '<i class="bi bi-check-circle-fill"></i> ' + esc(text);
+    t.style.opacity = '1'; clearTimeout(t._h);
+    t._h = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+  }
+
+  // ── Education & Experience lists ──
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function ym(v) { var m = /^(\d{4})-(\d{2})/.exec(v || ''); return m ? MON[+m[2] - 1] + ' ' + m[1] : ''; }
+  function span(from, to) {
+    var a = /^(\d{4})-(\d{2})/.exec(from || ''); if (!a) return '';
+    var b = /^(\d{4})-(\d{2})/.exec(to || ''), now = new Date();
+    var y2 = b ? +b[1] : now.getFullYear(), m2 = b ? +b[2] : now.getMonth() + 1;
+    var n = (y2 - +a[1]) * 12 + (m2 - +a[2]); if (n < 0) return '';
+    var y = Math.floor(n / 12), m = n % 12, out = [];
+    if (y) out.push(y + (y === 1 ? ' yr' : ' yrs'));
+    if (m || !y) out.push(m + (m === 1 ? ' mo' : ' mos'));
+    return out.join(' ');
+  }
+  function sub(t) { return t ? '<div class="ep-lsub">' + esc(t) + '</div>' : ''; }
+  function flag(c) { c = epCountry(c); return c === 'Bangladesh' ? '<span class="ep-cc bd">BD</span>' : (c === 'United States' ? '<span class="ep-cc us">US</span>' : ''); }
+  // Row icons: chosen from the degree level / kind of job (different from the card header icons)
+  function eduIcon(d) {
+    d = (d || '').toLowerCase();
+    if (/ph\.?\s?d|doctor/.test(d)) return ['bi-trophy-fill', 'phd'];
+    if (/master|^m\.?\s?(sc|s|a|tech|e|eng|ba|bs|phil|com)\b|mba|mtech|msc|\bma\b|\bms\b/.test(d)) return ['bi-award-fill', 'pg'];
+    if (/bachelor|honou?rs|^b\.?\s?(sc|s|a|tech|e|eng|ba|com|bs)\b|btech|bsc|bba|mbbs|llb|\bba\b|\bbs\b|degree/.test(d)) return ['bi-patch-check-fill', 'ug'];
+    if (/diploma|polytechnic|associate|certificate/.test(d)) return ['bi-file-earmark-medical-fill', 'dip'];
+    if (/hsc|inter|alim|12|higher secondary|a.?level|high school|grade 12/.test(d)) return ['bi-journal-bookmark-fill', 'hs'];
+    if (/ssc|dakhil|10|secondary|o.?level|matric|school/.test(d)) return ['bi-book-fill', 'sc'];
+    return ['bi-journal-text', 'ot'];
+  }
+  function expIcon(r) {
+    var t = (r.employment_type || '').toLowerCase();
+    if (/intern/.test(t)) return ['bi-person-workspace', 'in'];
+    if (/freelance/.test(t)) return ['bi-laptop', 'fr'];
+    if (/contract/.test(t)) return ['bi-file-earmark-text-fill', 'ct'];
+    if (/part/.test(t)) return ['bi-clock-history', 'pt'];
+    return [r.to_date ? 'bi-briefcase' : 'bi-briefcase-fill', r.to_date ? 'past' : 'now'];
+  }
+  function ico(a, title) { return '<span class="ep-rico ' + a[1] + '" title="' + esc(title || '') + '"><i class="bi ' + a[0] + '"></i></span>'; }
+  var RENDER = {
+    education: {
+      head: ['Degree / Level', 'Institution', 'Country', 'Passing Year', 'Result'],
+      row: function (r) {
+        var res = r.result ? esc(r.result) + (/out of 5/.test(r.result_type) ? ' <span class="ep-lsub-in">/ 5.00</span>' : /out of 4\.00/.test(r.result_type) ? ' <span class="ep-lsub-in">/ 4.00</span>' : /out of 4\.0\)/.test(r.result_type) ? ' <span class="ep-lsub-in">/ 4.0</span>' : r.result_type === 'Percentage' && !/%/.test(r.result) ? '%' : '') : '—';
+        return '<td><div class="ep-rwrap">' + ico(eduIcon(r.degree), r.degree) + '<div><div class="ep-lmain">' + esc(r.degree || '—') + '</div>' + sub(r.major) + '</div></div></td>' +
+               '<td>' + esc(r.institution || '—') + sub(r.board) + '</td>' +
+               '<td>' + (r.country ? flag(r.country) + esc(r.country) : '—') + '</td>' +
+               '<td>' + esc(r.year || '—') + '</td>' +
+               '<td><div class="ep-lmain">' + res + '</div>' + sub(r.result_type && !/out of/.test(r.result_type) && r.result_type !== 'Percentage' ? r.result_type : (r.result_type ? r.result_type.replace(/ \(.*\)/, '') : '')) + '</td>';
+      }
+    },
+    experience: {
+      head: ['Company', 'Position', 'Period', 'Responsibilities'],
+      row: function (r) {
+        var where = [r.location, r.country].filter(Boolean).join(', ');
+        var period = r.from_date ? ym(r.from_date) + ' – ' + (r.to_date ? ym(r.to_date) : '<span class="ep-present">Present</span>') : '—';
+        return '<td><div class="ep-rwrap">' + ico(expIcon(r), r.employment_type || (r.to_date ? 'Past job' : 'Current job')) + '<div><div class="ep-lmain">' + esc(r.company || '—') + '</div>' + (where ? '<div class="ep-lsub">' + flag(r.country) + esc(where) + '</div>' : '') + '</div></div></td>' +
+               '<td>' + esc(r.position || '—') + sub(r.employment_type) + '</td>' +
+               '<td style="white-space:nowrap;">' + period + sub(span(r.from_date, r.to_date)) + '</td>' +
+               '<td class="ep-lresp">' + esc(r.responsibilities || '—') + '</td>';
+      }
+    }
+  };
+  function renderList(box, rows) {
+    var R = RENDER[box.dataset.kind]; if (!R) return;
+    var body = rows.length ? rows.map(function (r) { return '<tr>' + R.row(r) + '</tr>'; }).join('')
+      : '<tr><td class="empty" colspan="' + R.head.length + '">Nothing added yet.</td></tr>';
+    box.innerHTML = '<table class="ep-ltable"><thead><tr>' + R.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + body + '</tbody></table>';
+  }
+  document.querySelectorAll('.ep-lview').forEach(function (box) {
+    var rows = []; try { rows = JSON.parse(box.dataset.rows || '[]') || []; } catch (e) {}
+    renderList(box, rows);
+  });
+
+  window.epAddRow = function (btn) {
+    var form = btn.closest('form');
+    var tpl = form.querySelector('template.ep-lrow-tpl');
+    var holder = form.querySelector('.ep-lrows');
+    holder.appendChild(tpl.content.cloneNode(true));
+    var card = holder.lastElementChild;
+    card.querySelectorAll('.ep-combo-wrap').forEach(initCombo);
+    var first = card.querySelector('input, select'); if (first && form.closest('.ep-section').classList.contains('editing')) first.focus();
+  };
+  window.epSaveList = function (ev, section) {
+    ev.preventDefault();
+    var form = ev.target, items = [];
+    form.querySelectorAll('.ep-lrows .ep-lcard').forEach(function (card) {
+      var row = {};
+      card.querySelectorAll('[data-col]').forEach(function (el) { row[el.dataset.col] = el.value.trim(); });
+      items.push(row);
+    });
+    busy(form, true); setMsg(form, '');
+    post(BASE + '/details/' + section, { items: items }).then(function (d) {
+      busy(form, false);
+      if (!(d && d.ok)) { setMsg(form, (d && d.error) || 'Could not save.'); return; }
+      var sec = sectionOf(form);
+      var selects = {};
+      form.querySelectorAll('template.ep-lrow-tpl')[0].content.querySelectorAll('select[data-col]').forEach(function (el) { selects[el.dataset.col] = 1; });
+      var kept = items.filter(function (r) { return Object.keys(r).some(function (k) { return !selects[k] && r[k]; }); });
+      renderList(sec.querySelector('.ep-lview'), kept);
+      form.querySelectorAll('.ep-lrows .ep-lcard').forEach(function (card) {
+        var empty = !Array.prototype.some.call(card.querySelectorAll('[data-col]'), function (el) { return el.tagName !== 'SELECT' && el.value.trim(); });
+        if (empty) card.remove();
+        else card.querySelectorAll('[data-col]').forEach(function (el) {
+          if (el.tagName === 'SELECT') el.querySelectorAll('option').forEach(function (o) { o.defaultSelected = o.selected; });
+          else el.defaultValue = el.value;
+        });
+      });
+      var eb = sec.querySelector('.ep-edit-btn'); if (eb) eb.innerHTML = '<i class="bi bi-pencil-square"></i> ' + (kept.length ? 'Edit' : 'Add');
+      sec.classList.remove('editing');
+      toast('Saved');
+    }).catch(function () { busy(form, false); setMsg(form, 'Network error. Please try again.'); });
+    return false;
+  };
+  // A list with no entries opens its editor with one empty entry ready to fill in
+  document.querySelectorAll('.ep-section form .ep-lrows').forEach(function (holder) {
+    if (!holder.querySelector('.ep-lcard')) epAddRow(holder.closest('form').querySelector('.btn-ep-outline'));
+  });
+
+  // ── Photo ──
+  window.epUploadPhoto = function (input) {
+    if (!input.files || !input.files[0]) return;
+    var fd = new FormData(); fd.append('photo', input.files[0]);
+    var btn = document.querySelector('.ep-photo-btn');
+    if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    post(BASE + '/photo', fd, true).then(function (d) {
+      if (d && d.ok) {
+        var wrap = document.querySelector('.ep-photo-wrap'), img = wrap.querySelector('img');
+        if (!img) { img = document.createElement('img'); img.alt = ''; var ini = wrap.querySelector('.ep-initials'); wrap.replaceChild(img, ini); }
+        img.src = {{ url_for('employee_photo', uid=uid) | tojson }} + '?v=' + Date.now();
+        if (btn) btn.innerHTML = '<i class="bi bi-camera-fill"></i>';
+        if (!wrap.querySelector('.ep-photo-del')) { var del = document.createElement('button'); del.type = 'button'; del.className = 'ep-photo-del no-print'; del.title = 'Remove photo'; del.innerHTML = '<i class="bi bi-trash3"></i>'; del.onclick = epDeletePhoto; wrap.appendChild(del); }
+        toast('Photo updated');
+      }
+      else { epAlert((d && d.error) || 'Could not upload the photo.'); if (btn) btn.innerHTML = '<i class="bi bi-camera-fill"></i>'; }
+    }).catch(function () { epAlert('Network error. Please try again.'); });
+    input.value = '';
+  };
+  window.epDeletePhoto = function () {
+    epConfirm({ title: 'Remove Profile Photo', message: 'Remove this employee\'s profile photo?', tone: 'red',
+                icon: 'bi-trash3-fill', okText: 'Yes, Remove', okIcon: 'bi-trash3' }).then(function (yes) {
+      if (!yes) return;
+      post(BASE + '/photo/delete', {}).then(function (d) {
+        if (d && d.ok) {
+          var wrap = document.querySelector('.ep-photo-wrap'), img = wrap.querySelector('img'), del = wrap.querySelector('.ep-photo-del');
+          if (img) { var ini = document.createElement('div'); ini.className = 'ep-initials'; ini.textContent = {{ ((name or 'U')[0]|upper) | tojson }}; wrap.replaceChild(ini, img); }
+          if (del) del.remove();
+          toast('Photo removed');
+        } else epAlert((d && d.error) || 'Could not remove the photo.');
+      });
+    });
+  };
+
+  // ── Documents ──
+  window.epUploadDoc = function (ev) {
+    ev.preventDefault();
+    var form = ev.target, file = form.querySelector('input[type="file"]').files[0];
+    if (!file) { setMsg(form, 'Please choose a file.'); return false; }
+    if (file.size > {{ doc_max_mb }} * 1024 * 1024) { setMsg(form, 'File is too large (max {{ doc_max_mb }} MB).'); return false; }
+    var b = form.querySelector('button[type="submit"]');
+    b.disabled = true; var h = b.innerHTML; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Uploading…';
+    setMsg(form, '');
+    post(BASE + '/documents', new FormData(form), true).then(function (d) {
+      if (d && d.ok) reloadOn('documents');
+      else { b.disabled = false; b.innerHTML = h; setMsg(form, (d && d.error) || 'Upload failed.'); }
+    }).catch(function () { b.disabled = false; b.innerHTML = h; setMsg(form, 'Network error. Please try again.'); });
+    return false;
+  };
+  window.epDeleteDoc = function (id, btn) {
+    var tr = btn.closest('tr'), name = tr ? (tr.dataset.title || tr.dataset.file || '') : '';
+    epConfirm({ title: 'Delete Document', message: 'You are about to delete this document. This cannot be undone.',
+                detail: name, tone: 'red', icon: 'bi-trash3-fill', okText: 'Yes, Delete', okIcon: 'bi-trash3' }).then(function (yes) {
+      if (!yes) return;
+      btn.disabled = true;
+      post(BASE + '/documents/' + id + '/delete', {}).then(function (d) {
+        if (d && d.ok) reloadOn('documents'); else { btn.disabled = false; epAlert((d && d.error) || 'Could not delete.'); }
+      });
+    });
+  };
+  window.epEditDoc = function (btn) {
+    var tr = btn.closest('tr'), m = document.getElementById('epDocEditModal'); if (!m || !tr) return;
+    var f = m.querySelector('form'); f.reset();
+    f.elements.id.value = tr.dataset.id; f.elements.title.value = tr.dataset.title || ''; f.elements.notes.value = tr.dataset.notes || '';
+    f.elements.category.value = tr.dataset.cat || '';
+    if (!f.elements.category.value) f.elements.category.value = 'Other Supporting Documents';
+    m.querySelector('.ep-cur-file').textContent = tr.dataset.file || '';
+    var msg = f.querySelector('.ep-msg'); msg.textContent = ''; msg.style.color = '';
+    bootstrap.Modal.getOrCreateInstance(m).show();
+  };
+  window.epEditDocId = function (id) {
+    var tr = document.querySelector('.ep-docs tr[data-id="' + id + '"]');
+    if (tr) epEditDoc(tr.querySelector('td'));
+  };
+  window.epSaveDocEdit = function (ev) {
+    ev.preventDefault();
+    var f = ev.target, btn = f.querySelector('button[type=submit]'), msg = f.querySelector('.ep-msg');
+    var fd = new FormData(f), id = fd.get('id'); fd.delete('id');
+    var file = f.elements.file.files[0];
+    if (!file) fd.delete('file');
+    else if (file.size > {{ doc_max_mb }} * 1024 * 1024) { msg.textContent = 'File is too large (max {{ doc_max_mb }} MB).'; msg.style.color = '#dc2626'; return false; }
+    btn.disabled = true; msg.textContent = 'Saving…'; msg.style.color = '#64748b';
+    post(BASE + '/documents/' + id + '/edit', fd, true).then(function (d) {
+      if (d && d.ok) reloadOn('documents');
+      else { btn.disabled = false; msg.textContent = (d && d.error) || 'Could not save.'; msg.style.color = '#dc2626'; }
+    });
+    return false;
+  };
+  window.epCancelDoc = function () {
+    var f = document.getElementById('epDocForm'); if (!f) return;
+    f.reset();
+    var m = f.querySelector('.ep-msg'); if (m) { m.textContent = ''; m.className = 'ep-msg'; }
+  };
+  window.epPickDoc = function (cat) {
+    var sel = document.getElementById('epDocCat'), t = document.getElementById('epDocTitle'), f = document.getElementById('epDocFile');
+    if (!sel) return;
+    sel.value = cat;
+    if (t && !t.value) t.value = cat;
+    document.getElementById('epDocForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { if (f) f.click(); }, 350);
+  };
+  var docCat = '';
+  window.epDocApply = function () {
+    var q = ((document.getElementById('epDocSearch') || {}).value || '').trim().toLowerCase(), shown = 0;
+    document.querySelectorAll('.ep-docs tbody tr[data-cat]').forEach(function (tr) {
+      var ok = (!docCat || tr.dataset.cat === docCat) && (!q || tr.textContent.toLowerCase().indexOf(q) >= 0);
+      tr.style.display = ok ? '' : 'none'; if (ok) shown++;
+    });
+    var none = document.querySelector('.ep-docs .ep-doc-none'); if (none) none.hidden = shown > 0;
+  };
+  window.epDocFilter = function (cat) {
+    docCat = cat || '';
+    document.querySelectorAll('.ep-doc-menu .dropdown-item').forEach(function (x) { x.classList.toggle('active', x.dataset.cat === docCat); });
+    var b = document.getElementById('epDocFilterBtn');
+    if (b) { b.classList.toggle('on', !!docCat); b.querySelector('.dot').hidden = !docCat; b.title = docCat ? 'Filtered: ' + docCat : 'Filter by category'; }
+    epDocApply();
+  };
+  window.epShowDocs = function (cat) {
+    epDocFilter(cat);
+    var t = document.querySelector('.ep-docs'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  // Expiry badges: red when expired, amber within 30 days
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  document.querySelectorAll('.ep-exp[data-expiry]').forEach(function (el) {
+    var d = new Date(el.dataset.expiry + 'T00:00:00'); if (isNaN(d)) return;
+    var days = Math.round((d - today) / 86400000);
+    el.classList.remove('ok');
+    if (days < 0) { el.classList.add('past'); el.title = 'Expired'; el.textContent += ' · Expired'; }
+    else if (days <= 30) { el.classList.add('soon'); el.title = 'Expires in ' + days + ' day(s)'; el.textContent += ' · ' + days + 'd left'; }
+    else el.classList.add('ok');
+  });
+
+  // ── Signature: upload, draw, remove ──
+  var SIGN_URL = {{ url_for('employee_signature', uid=uid) | tojson }};
+  function showSign(has) {
+    var box = document.getElementById('epSignBox'), del = document.getElementById('epSignDel');
+    if (!box) return;
+    box.innerHTML = has ? '<img alt="Signature" src="' + SIGN_URL + '?v=' + Date.now() + '">' : '<span class="ep-sign-empty">No signature added</span>';
+    if (del) del.hidden = !has;
+  }
+  window.epUploadSign = function (file, done) {
+    if (!file) return;
+    var fd = new FormData(); fd.append('signature', file, file.name || 'signature.png');
+    post(BASE + '/signature', fd, true).then(function (d) {
+      if (d && d.ok) { showSign(true); toast('Signature saved'); if (done) done(true); }
+      else { if (done) done(false, (d && d.error)); else epAlert((d && d.error) || 'Could not save the signature.'); }
+    }).catch(function () { if (done) done(false, 'Network error. Please try again.'); else epAlert('Network error. Please try again.'); });
+  };
+  // Documents tab: upload a signature image file, then reload so the list shows it
+  window.epDocUploadSign = function (input) {
+    var f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    epUploadSign(f, function (ok, err) {
+      if (ok) reloadOn('documents'); else epAlert(err || 'Could not save the signature.');
+    });
+  };
+  window.epDeletePic = function (kind, btn) {
+    var photo = kind === 'photo';
+    epConfirm({ title: photo ? 'Remove Profile Photo' : 'Remove Digital Signature',
+                message: photo ? 'Remove this employee\'s profile photo?' : 'Remove this employee\'s digital signature?',
+                tone: 'red', icon: 'bi-trash3-fill', okText: 'Yes, Remove', okIcon: 'bi-trash3' }).then(function (yes) {
+      if (!yes) return;
+      btn.disabled = true;
+      post(BASE + '/' + kind + '/delete', {}).then(function (d) {
+        if (d && d.ok) reloadOn('documents');
+        else { btn.disabled = false; epAlert((d && d.error) || 'Could not remove it.'); }
+      });
+    });
+  };
+  window.epDeleteSign = function () {
+    epConfirm({ title: 'Remove Digital Signature', message: 'Remove this employee\'s digital signature?', tone: 'red',
+                icon: 'bi-trash3-fill', okText: 'Yes, Remove', okIcon: 'bi-trash3' }).then(function (yes) {
+      if (!yes) return;
+      post(BASE + '/signature/delete', {}).then(function (d) {
+        if (d && d.ok) { showSign(false); toast('Signature removed'); } else epAlert((d && d.error) || 'Could not remove the signature.');
+      });
+    });
+  };
+  var pad = document.getElementById('epSignPad'), pctx, drawing = false, inked = false, last = null;
+  function sizePad() {
+    var r = pad.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    pad.width = Math.round(r.width * dpr); pad.height = Math.round(r.height * dpr);
+    pctx = pad.getContext('2d'); pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pctx.lineWidth = 2.4; pctx.lineCap = 'round'; pctx.lineJoin = 'round'; pctx.strokeStyle = '#0f172a';
+    inked = false; pad.parentNode.classList.remove('inked');
+  }
+  window.epClearPad = function () { if (pad) sizePad(); var m = document.getElementById('epSignMsg'); if (m) m.textContent = ''; };
+  window.epOpenSignPad = function () {
+    var el = document.getElementById('epSignModal'); if (!el) return;
+    var m = bootstrap.Modal.getOrCreateInstance(el);
+    el.addEventListener('shown.bs.modal', function once() { el.removeEventListener('shown.bs.modal', once); sizePad(); });
+    m.show();
+  };
+  if (pad) {
+    function pt(e) { var r = pad.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    pad.addEventListener('pointerdown', function (e) { drawing = true; last = pt(e); pad.setPointerCapture(e.pointerId); pctx.beginPath(); pctx.arc(last.x, last.y, 1.1, 0, Math.PI * 2); pctx.fillStyle = '#0f172a'; pctx.fill(); inked = true; pad.parentNode.classList.add('inked'); e.preventDefault(); });
+    pad.addEventListener('pointermove', function (e) {
+      if (!drawing) return; var p = pt(e);
+      pctx.beginPath(); pctx.moveTo(last.x, last.y);
+      pctx.quadraticCurveTo(last.x, last.y, (last.x + p.x) / 2, (last.y + p.y) / 2); pctx.lineTo(p.x, p.y); pctx.stroke();
+      last = p; e.preventDefault();
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { pad.addEventListener(ev, function () { drawing = false; }); });
+  }
+  window.epSavePad = function () {
+    var msg = document.getElementById('epSignMsg'), btn = document.getElementById('epSignSave');
+    if (!inked) { msg.style.color = '#b91c1c'; msg.textContent = 'Please sign in the box first.'; return; }
+    btn.disabled = true; var h = btn.innerHTML; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving…';
+    pad.toBlob(function (blob) {
+      epUploadSign(new File([blob], 'signature.png', { type: 'image/png' }), function (ok, err) {
+        btn.disabled = false; btn.innerHTML = h;
+        if (ok) bootstrap.Modal.getInstance(document.getElementById('epSignModal')).hide();
+        else { msg.style.color = '#b91c1c'; msg.textContent = err || 'Could not save.'; }
+      });
+    }, 'image/png');
+  };
+
+  // Account number: show / hide
+  window.epToggleMask = function (btn) {
+    var s = btn.previousElementSibling, full = s.dataset.full;
+    var shown = s.dataset.shown === '1';
+    s.textContent = shown ? '•••• ' + full.slice(-4) : full;
+    s.dataset.shown = shown ? '0' : '1';
+    btn.innerHTML = shown ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+  };
+})();
+</script>
 
 <!-- Reuse termination/reactivation modals from employees.html via JS -->
 {% if is_admin %}
@@ -567,17 +2327,17 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body p-4">
-        <div class="alert alert-warning d-flex gap-2 align-items-start py-2 mb-3" style="font-size:15px;">
+        <div class="alert alert-warning d-flex gap-2 align-items-start py-2 mb-3" style="font-size:13px;">
           <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
           <div>This will <strong>immediately disable</strong> the employee's login access. Their data is preserved.</div>
         </div>
         <input type="hidden" id="terminateUid">
         <div class="mb-3">
-          <label class="form-label fw-600" style="font-size:15px;">Termination Date <span class="text-danger">*</span></label>
+          <label class="form-label fw-600" style="font-size:13px;">Termination Date <span class="text-danger">*</span></label>
           <input type="date" id="terminateDate" class="form-control form-control-sm">
         </div>
         <div class="mb-3">
-          <label class="form-label fw-600" style="font-size:15px;">Reason <span class="text-danger">*</span></label>
+          <label class="form-label fw-600" style="font-size:13px;">Reason <span class="text-danger">*</span></label>
           <select id="terminateReason" class="form-select form-select-sm">
             <option value="">— Select reason —</option>
             <option value="Resignation">Resignation</option>
@@ -588,7 +2348,7 @@
           </select>
         </div>
         <div class="mb-3">
-          <label class="form-label fw-600" style="font-size:15px;">Notes</label>
+          <label class="form-label fw-600" style="font-size:13px;">Notes</label>
           <textarea id="terminateNotes" class="form-control form-control-sm" rows="2" placeholder="Optional notes..."></textarea>
         </div>
       </div>
@@ -619,7 +2379,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const date   = document.getElementById('terminateDate').value;
     const reason = document.getElementById('terminateReason').value;
     const notes  = document.getElementById('terminateNotes').value;
-    if (!date || !reason) { alert('Please fill in the Termination Date and Reason.'); return; }
+    if (!date || !reason) { epAlert('Please fill in the Termination Date and Reason.', 'Missing Details'); return; }
     const btn = document.getElementById('btnTerminateConfirm');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Processing...';
@@ -627,20 +2387,32 @@ document.addEventListener('DOMContentLoaded', () => {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({termination_date:date, reason, notes})
     }).then(r=>r.json()).then(d=>{
-      if (d.error) { alert('Error: '+d.error); btn.disabled=false; btn.innerHTML='<i class="bi bi-person-x me-1"></i>Confirm Termination'; return; }
+      if (d.error) { epAlert(d.error); btn.disabled=false; btn.innerHTML='<i class="bi bi-person-x me-1"></i>Confirm Termination'; return; }
       location.reload();
-    }).catch(()=>{ alert('Request failed.'); btn.disabled=false; btn.innerHTML='<i class="bi bi-person-x me-1"></i>Confirm Termination'; });
+    }).catch(()=>{ epAlert('Request failed.'); btn.disabled=false; btn.innerHTML='<i class="bi bi-person-x me-1"></i>Confirm Termination'; });
   });
 });
 
 function reactivateEmployee(uid, name) {
-  if (!confirm(`Reactivate ${name}? This will re-enable their login access.`)) return;
-  fetch(`/api/employee/${uid}/reactivate`, {method:'POST', headers:{'Content-Type':'application/json'}})
-    .then(r=>r.json())
-    .then(d=>{ if (d.error){alert('Error: '+d.error); return;} location.reload(); })
-    .catch(()=>alert('Request failed.'));
+  epConfirm({ title: 'Reactivate Employee', message: `You are about to reactivate ${name}. This will re-enable their login access.`,
+              tone: 'green', icon: 'bi-person-check-fill', okText: 'Yes, Reactivate', okIcon: 'bi-person-check' }).then(yes => {
+    if (!yes) return;
+    fetch(`/api/employee/${uid}/reactivate`, {method:'POST', headers:{'Content-Type':'application/json'}})
+      .then(r=>r.json())
+      .then(d=>{ if (d.error){epAlert(d.error); return;} location.reload(); })
+      .catch(()=>epAlert('Request failed. Please try again.'));
+  });
 }
 </script>
 {% endif %}
+
+<script>
+// Show the profile-created time in the viewer's local timezone, e.g. "Oct 9, 2026"
+document.querySelectorAll('.js-local-date').forEach(function (el) {
+  var d = new Date(el.dataset.ts);
+  if (!el.dataset.ts || isNaN(d)) return;
+  el.textContent = d.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
+});
+</script>
 
 {% endblock %}
